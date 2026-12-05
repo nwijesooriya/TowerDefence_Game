@@ -51,6 +51,21 @@
 
 ---
 
+### Phase 3 — Battlefield & Castle Environment
+- **Status:** Completed (pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/battlefieldConfig.js` — Centralized battlefield layout coordinates (`groundY`, `castleGateX`, `gateCheckpointX`, `enemySpawnX`, `defaultCastleMaxHp`).
+  - `src/entities/Castle.js` — Reusable `Castle` entity tracking `maxHp`, `hp`, `takeDamage()`, `reset()`, and `getHealthRatio()`.
+  - `src/ui/BattlefieldBackground.js` — Separate medieval sky, clouds, distant hills, and treeline layer.
+  - `src/ui/BattlefieldGround.js` — Separate ground layer with castle stone courtyard, exterior dirt battle lane, gate checkpoint milestone, and right-side enemy spawn marker.
+  - `src/ui/CastleView.js` — Separate castle renderer (interior keep, curtain wall, battlements, great gate, and team-coloured banners).
+  - `src/ui/BattleHud.js` — Top HUD bar with Castle Health bar, Level indicator, Wave indicator, and Settings gear button.
+  - `src/scenes/BattleScene.js` — Playable battlefield layout scene combining the separate art layers, `Castle`, and `BattleHud`.
+  - `src/scenes/TeamSelectScene.js`, `src/main.js` — Transitioned `Start Battle` into `BattleScene`.
+- **Notes:** No combat, troop spawning, or enemy attacks implemented yet, per Prompt 3.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -75,7 +90,10 @@
   - **Chrome Browser Verification:** **Partially verified by user** — Initial check found non-resizing canvas and `/favicon.ico` 404; both fixed in `index.html`, `src/config/gameConfig.js`, and `src/main.js`.
 - **Phase 2:**
   - `npm run build` (`vite build`): **Passed** — transformed 15 modules cleanly in 642ms with exit code 0.
-  - **Chrome Browser Verification:** **Pending manual verification**.
+  - **Chrome Browser Verification:** Verified by user (UI navigation, team selection, settings persistence).
+- **Phase 3:**
+  - `npm run build` (`vite build`): **Passed** — transformed 21 modules cleanly with exit code 0.
+  - **Chrome Browser Verification:** User verified battlefield, castle, HUD, and zero console errors; reported Settings gear on `BattleScene` appeared unresponsive because `SettingsScene` was registered before `BattleScene` in `src/main.js` and rendered behind it. Fixed by calling `this.scene.bringToTop()` in `SettingsScene` and placing `SettingsScene` last in `src/main.js`. Pending user re-check of Settings gear in `BattleScene`.
 
 ## Known Issues
 

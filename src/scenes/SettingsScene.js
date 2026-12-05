@@ -9,6 +9,7 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   create(data = {}) {
+    this.scene.bringToTop();
     const callerSceneKey = data.callerSceneKey;
     const centerX = GAME_WIDTH / 2;
     const centerY = GAME_HEIGHT / 2;

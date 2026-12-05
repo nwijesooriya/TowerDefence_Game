@@ -4,14 +4,14 @@ import { BootScene } from './scenes/BootScene.js';
 import { MainMenuScene } from './scenes/MainMenuScene.js';
 import { TeamSelectScene } from './scenes/TeamSelectScene.js';
 import { SettingsScene } from './scenes/SettingsScene.js';
-import { BattlePlaceholderScene } from './scenes/BattlePlaceholderScene.js';
+import { BattleScene } from './scenes/BattleScene.js';
 
 const config = createGameConfig([
   BootScene,
   MainMenuScene,
   TeamSelectScene,
+  BattleScene,
   SettingsScene,
-  BattlePlaceholderScene,
 ]);
 
 export const game = new Phaser.Game(config);

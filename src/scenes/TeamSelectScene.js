@@ -72,7 +72,7 @@ export class TeamSelectScene extends Phaser.Scene {
       'Start Battle',
       () => {
         gameState.prepareNewCampaign();
-        this.scene.start('BattlePlaceholderScene');
+        this.scene.start('BattleScene');
       },
       { fontSize: '24px' }
     );
