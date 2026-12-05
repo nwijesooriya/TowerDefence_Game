@@ -66,6 +66,18 @@
 
 ---
 
+### Phase 4 — Troop Classes, Squads & Movement
+- **Status:** Completed (pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/troopConfig.js` — Central troop class definitions (`INFANTRY`, `CAVALRY`, `ARCHER`), states, `SQUAD_SIZE = 4`, `TROOP_STATS`, and `SQUAD_FORMATION_OFFSETS`.
+  - `src/ui/TroopSprite.js` — Separate 2D visual renderer for Infantry (sword & shield), Cavalry (horse, rider & lance), and Archers (longbow, quiver & arrow) with team colours.
+  - `src/entities/Troop.js` — Single reusable `Troop` class with stats, state, directional facing, walking bobbing animation, individual health bar, and `takeDamage()` / `destroy()`.
+  - `src/systems/SquadSpawner.js` — `spawnSquad()` helper spawning 4 soldiers of a class in loose staggered formation.
+  - `src/scenes/BattleScene.js` — Added troop movement loop and Phase 4 test bar (spawn ally/enemy squads of all 3 classes + `Test Damage (-25)` button).
+- **Notes:** Combat system not implemented yet, per Prompt 4.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -93,7 +105,10 @@
   - **Chrome Browser Verification:** Verified by user (UI navigation, team selection, settings persistence).
 - **Phase 3:**
   - `npm run build` (`vite build`): **Passed** — transformed 21 modules cleanly with exit code 0.
-  - **Chrome Browser Verification:** User verified battlefield, castle, HUD, and zero console errors; reported Settings gear on `BattleScene` appeared unresponsive because `SettingsScene` was registered before `BattleScene` in `src/main.js` and rendered behind it. Fixed by calling `this.scene.bringToTop()` in `SettingsScene` and placing `SettingsScene` last in `src/main.js`. Pending user re-check of Settings gear in `BattleScene`.
+  - **Chrome Browser Verification:** Verified by user (battlefield, castle, HUD, zero console errors, and Settings gear overlay after z-order fix).
+- **Phase 4:**
+  - `npm run build` (`vite build`): **Passed** — transformed 25 modules cleanly with exit code 0.
+  - **Chrome Browser Verification:** **Pending manual verification**.
 
 ## Known Issues
 
