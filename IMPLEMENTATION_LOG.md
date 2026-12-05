@@ -36,6 +36,21 @@
 
 ---
 
+### Phase 2 — Main Menu, Team Selection & Settings Interface
+- **Status:** Completed (pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/systems/SettingsManager.js` — Reusable settings model managing `musicVolume` and `sfxVolume` with `localStorage` persistence and subscriber notifications.
+  - `src/systems/GameState.js` — Shared state storing `selectedTeam` (`'red'` or `'blue'`), `getEnemyTeam()`, and `currentLevel`.
+  - `src/ui/uiComponents.js` — Reusable native Phaser UI helpers (`drawMedievalBackdrop`, `createButton`, `createSettingsButton`, `createVolumeSlider`).
+  - `src/scenes/MainMenuScene.js` — Main Menu with title, Start Game button, and settings gear icon.
+  - `src/scenes/TeamSelectScene.js` — Red/Blue team selection cards with active state, summary text, Start Battle, Back, and settings gear icon.
+  - `src/scenes/SettingsScene.js` — Modal settings overlay with Music Volume and Sound Effects Volume sliders, Close button, and caller scene pause/resume.
+  - `src/scenes/BattlePlaceholderScene.js` — Level 1 preparation placeholder showing chosen allied/enemy colours and settings gear.
+  - `src/scenes/BootScene.js`, `src/main.js` — Wired Phase 2 scenes.
+- **Notes:** No troop mechanics, combat, or enemy AI implemented yet, per Prompt 2.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -57,7 +72,10 @@
 - **Phase 1:**
   - `npm run build` (`vite build`): **Passed** — transformed 9 modules, built `dist/index.html` and `dist/assets/` cleanly with exit code 0.
   - `npm run dev -- --port 5173`: **Started** — Vite dev server launched without errors.
-  - **Chrome Browser Verification:** **Partially verified by user** — Initial check found non-resizing canvas (caused by flex styling on `#game-container` conflicting with `Phaser.Scale.CENTER_BOTH` and 500ms default `resizeInterval`) and a `404` on `/favicon.ico`. Both were fixed in `index.html`, `src/config/gameConfig.js`, and `src/main.js`; awaiting user re-verification in Chrome.
+  - **Chrome Browser Verification:** **Partially verified by user** — Initial check found non-resizing canvas and `/favicon.ico` 404; both fixed in `index.html`, `src/config/gameConfig.js`, and `src/main.js`.
+- **Phase 2:**
+  - `npm run build` (`vite build`): **Passed** — transformed 15 modules cleanly in 642ms with exit code 0.
+  - **Chrome Browser Verification:** **Pending manual verification**.
 
 ## Known Issues
 
