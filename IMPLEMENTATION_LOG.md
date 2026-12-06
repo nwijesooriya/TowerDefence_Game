@@ -91,6 +91,41 @@
 
 ---
 
+### Phase 6 — Enemy Spawning & Enemy AI
+- **Status:** Completed (composition verified; pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/enemyConfig.js` — Independent enemy stat modifiers (`ENEMY_BASE_MODIFIERS`) and gate attack reach config (`ENEMY_GATE_ATTACK_CONFIG`).
+  - `src/systems/EnemySpawner.js` — `pickRandomEnemyClasses()` (always 2 distinct classes, all 3 combinations possible) and `spawnEnemyWave()` (8 soldiers total: 4 + 4).
+  - `src/entities/ArrowProjectile.js` — Added optional `targetX`, `targetY`, `onHit` support for ranged attacks on the castle gate.
+  - `src/systems/CombatSystem.js` — Added enemy AI gate-attack behavior when no allied soldiers are in range and enemies reach the great gate from outside.
+  - `src/ui/OutcomeOverlay.js` — Reusable `showDefeatOverlay()` with Retry Level and Main Menu buttons.
+  - `src/scenes/BattleScene.js` — Wired enemy gate damage, castle health bar updates, defeat trigger, and `Spawn Enemy Wave (8)` test button.
+- **Notes:** Full 10-second preparation timer and player squad deployment lock/unlock will be implemented in Phase 7.
+
+---
+
+### Phase 7 — Player Deployment & Wave Management
+- **Status:** Completed (deployment state machine verified; pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/waveConfig.js` — Adjustable wave timing config (`preparationDurationMs: 10000`, `secondSquadUnlockTimeoutMs: 9000`) and deployment phase constants.
+  - `src/systems/WaveDeploymentManager.js` — Enforces 10s preparation timer, hidden enemy reveal at spawn, 1st squad selection, exterior gate checkpoint lock + 9s timeout fallback, 2nd squad restriction (different class, max 2 squads per wave), and wave completion detection.
+  - `src/ui/DeploymentBar.js` — Bottom deployment UI displaying preparation countdown, hidden/revealed enemy composition, 3 troop class buttons with visual locked/used states, and Squad 1 / Squad 2 status.
+  - `src/ui/OutcomeOverlay.js` — Added `showWaveCompleteOverlay()`.
+  - `src/scenes/BattleScene.js` — Replaced Phase 6 test buttons with real `WaveDeploymentManager` + `DeploymentBar` flow.
+- **Notes:** 5-level campaign progression, centralized level difficulty scaling, and Level 5 King victory screen will be implemented in Phase 8.
+
+---
+
+### Phase 8 — Five Levels & Difficulty Progression
+- **Status:** Completed (level data verified; pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/data/levels.js` — Centralized 5-level campaign config (`waves` 1..5, `castleMaxHp` 1000..1400, gradual `enemyModifiers` for `hp`, `damage`, `moveSpeed`, `attackFrequency`).
+  - `src/ui/OutcomeOverlay.js` — Added `showLevelVictoryOverlay()` (Next Level / Main Menu) and `showCampaignVictoryOverlay()` (crowned medieval king with bounce animation, `"Long Live the King!"`, Return to Main Menu).
+  - `src/scenes/BattleScene.js` — Implemented level-based wave limits, automatic wave-transition banner (`2.5s`), surviving ally health preservation across waves without healing, castle HP carry-over within a level, and full army/castle reset between levels.
+- **Notes:** Audio system (`AudioManager` + Music/SFX playback) will be implemented in Phase 9.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -125,6 +160,18 @@
 - **Phase 5:**
   - **Node Matchup Verification:** **Passed** — verified all 9 attacker→defender combinations (`1.4x`, `0.7x`, `1.0x`) and `calculateFinalDamage()`.
   - `npm run build` (`vite build`): **Passed** — transformed 29 modules cleanly in 513ms with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (no errors, range & matchup behavior tested).
+- **Phase 6:**
+  - **Node Composition Verification:** **Passed** — 1,000 trials of `pickRandomEnemyClasses()` produced zero duplicate classes and balanced counts across all 3 combinations (`archer+cavalry`, `archer+infantry`, `cavalry+infantry`).
+  - `npm run build` (`vite build`): **Passed** — transformed 32 modules cleanly in 855ms with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (enemy spawning, combat, gate damage, defeat flow).
+- **Phase 7:**
+  - **Node Deployment Rules Verification:** **Passed** — verified 10s prep timer, gate-exit lock, dead/checkpoint unlock, 2nd squad class restriction, max-2-squads enforcement, and wave completion.
+  - `npm run build` (`vite build`): **Passed** — transformed 35 modules cleanly in 633ms with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (deployment rules, checkpoint behavior).
+- **Phase 8:**
+  - **Node Level Config Verification:** **Passed** — verified Levels 1–5 wave counts (1–5) and castle HP (1000–1400).
+  - `npm run build` (`vite build`): **Passed** — transformed 36 modules cleanly in 655ms with exit code 0.
   - **Chrome Browser Verification:** **Pending manual verification**.
 
 ## Known Issues

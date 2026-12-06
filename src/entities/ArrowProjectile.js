@@ -1,16 +1,17 @@
 import { PROJECTILE_CONFIG } from '../config/combatConfig.js';
 
 export class ArrowProjectile {
-  constructor(scene, { startX, startY, target, damage, attackerTeam }) {
+  constructor(scene, { startX, startY, target = null, targetX, targetY, damage, attackerTeam, onHit = null }) {
     this.scene = scene;
     this.target = target;
     this.damage = damage;
     this.attackerTeam = attackerTeam;
+    this.onHit = onHit;
     this.speed = PROJECTILE_CONFIG.arrowSpeed;
     this.hitRadius = PROJECTILE_CONFIG.arrowHitRadius;
 
-    this.lastTargetX = target ? target.x : startX + 100;
-    this.lastTargetY = target ? target.y - 20 : startY;
+    this.lastTargetX = target ? target.x : (targetX ?? startX + 100);
+    this.lastTargetY = target ? target.y - 20 : (targetY ?? startY);
     this.active = true;
 
     this.sprite = scene.add.graphics({ x: startX, y: startY });
@@ -38,7 +39,9 @@ export class ArrowProjectile {
     const dist = Math.hypot(dx, dy);
 
     if (dist <= this.hitRadius) {
-      if (
+      if (this.onHit) {
+        this.onHit(this.damage);
+      } else if (
         this.target &&
         this.target.isAlive() &&
         this.target.team !== this.attackerTeam
