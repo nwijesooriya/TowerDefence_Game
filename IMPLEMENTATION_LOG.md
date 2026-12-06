@@ -36,6 +36,61 @@
 
 ---
 
+### Phase 2 — Main Menu, Team Selection & Settings Interface
+- **Status:** Completed (pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/systems/SettingsManager.js` — Reusable settings model managing `musicVolume` and `sfxVolume` with `localStorage` persistence and subscriber notifications.
+  - `src/systems/GameState.js` — Shared state storing `selectedTeam` (`'red'` or `'blue'`), `getEnemyTeam()`, and `currentLevel`.
+  - `src/ui/uiComponents.js` — Reusable native Phaser UI helpers (`drawMedievalBackdrop`, `createButton`, `createSettingsButton`, `createVolumeSlider`).
+  - `src/scenes/MainMenuScene.js` — Main Menu with title, Start Game button, and settings gear icon.
+  - `src/scenes/TeamSelectScene.js` — Red/Blue team selection cards with active state, summary text, Start Battle, Back, and settings gear icon.
+  - `src/scenes/SettingsScene.js` — Modal settings overlay with Music Volume and Sound Effects Volume sliders, Close button, and caller scene pause/resume.
+  - `src/scenes/BattlePlaceholderScene.js` — Level 1 preparation placeholder showing chosen allied/enemy colours and settings gear.
+  - `src/scenes/BootScene.js`, `src/main.js` — Wired Phase 2 scenes.
+- **Notes:** No troop mechanics, combat, or enemy AI implemented yet, per Prompt 2.
+
+---
+
+### Phase 3 — Battlefield & Castle Environment
+- **Status:** Completed (pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/battlefieldConfig.js` — Centralized battlefield layout coordinates (`groundY`, `castleGateX`, `gateCheckpointX`, `enemySpawnX`, `defaultCastleMaxHp`).
+  - `src/entities/Castle.js` — Reusable `Castle` entity tracking `maxHp`, `hp`, `takeDamage()`, `reset()`, and `getHealthRatio()`.
+  - `src/ui/BattlefieldBackground.js` — Separate medieval sky, clouds, distant hills, and treeline layer.
+  - `src/ui/BattlefieldGround.js` — Separate ground layer with castle stone courtyard, exterior dirt battle lane, gate checkpoint milestone, and right-side enemy spawn marker.
+  - `src/ui/CastleView.js` — Separate castle renderer (interior keep, curtain wall, battlements, great gate, and team-coloured banners).
+  - `src/ui/BattleHud.js` — Top HUD bar with Castle Health bar, Level indicator, Wave indicator, and Settings gear button.
+  - `src/scenes/BattleScene.js` — Playable battlefield layout scene combining the separate art layers, `Castle`, and `BattleHud`.
+  - `src/scenes/TeamSelectScene.js`, `src/main.js` — Transitioned `Start Battle` into `BattleScene`.
+- **Notes:** No combat, troop spawning, or enemy attacks implemented yet, per Prompt 3.
+
+---
+
+### Phase 4 — Troop Classes, Squads & Movement
+- **Status:** Completed (pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/troopConfig.js` — Central troop class definitions (`INFANTRY`, `CAVALRY`, `ARCHER`), states, `SQUAD_SIZE = 4`, `TROOP_STATS`, and `SQUAD_FORMATION_OFFSETS`.
+  - `src/ui/TroopSprite.js` — Separate 2D visual renderer for Infantry (sword & shield), Cavalry (horse, rider & lance), and Archers (longbow, quiver & arrow) with team colours.
+  - `src/entities/Troop.js` — Single reusable `Troop` class with stats, state, directional facing, walking bobbing animation, individual health bar, and `takeDamage()` / `destroy()`.
+  - `src/systems/SquadSpawner.js` — `spawnSquad()` helper spawning 4 soldiers of a class in loose staggered formation.
+  - `src/scenes/BattleScene.js` — Added troop movement loop and Phase 4 test bar (spawn ally/enemy squads of all 3 classes + `Test Damage (-25)` button).
+- **Notes:** Combat system not implemented yet, per Prompt 4.
+
+---
+
+### Phase 5 — Combat System
+- **Status:** Completed (combat math verified; pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/combatConfig.js` — Centralized matchup multiplier matrix (`1.4x` / `0.7x` / `1.0x`), projectile config, and `calculateFinalDamage()`.
+  - `src/entities/ArrowProjectile.js` — Ranged arrow projectile traveling toward selected target (or last known position if target dies mid-flight) and applying damage safely.
+  - `src/ui/CombatEffects.js` — Simple melee sword slash and cavalry lance thrust visual effects.
+  - `src/entities/Troop.js` — Added `attackTimer`, `damageFlashTimer`, `attackLungeTimer`, `baseAttackDamage`, `levelDamageModifier`, and `TAKING_DAMAGE` / `ATTACKING` / `MOVING` / `DEAD` state handling.
+  - `src/systems/CombatSystem.js` — Target detection (nearest opposing-team enemy in range), melee & ranged attack execution, projectile updates, and safe dead-troop cleanup.
+  - `src/scenes/BattleScene.js` — Integrated `CombatSystem` into `update()` and replaced `Test Damage` with `Clear Field` for testing all matchups.
+- **Notes:** Enemy AI wave spawning and castle gate attacks will be implemented in Phase 6.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -57,7 +112,20 @@
 - **Phase 1:**
   - `npm run build` (`vite build`): **Passed** — transformed 9 modules, built `dist/index.html` and `dist/assets/` cleanly with exit code 0.
   - `npm run dev -- --port 5173`: **Started** — Vite dev server launched without errors.
-  - **Chrome Browser Verification:** **Partially verified by user** — Initial check found non-resizing canvas (caused by flex styling on `#game-container` conflicting with `Phaser.Scale.CENTER_BOTH` and 500ms default `resizeInterval`) and a `404` on `/favicon.ico`. Both were fixed in `index.html`, `src/config/gameConfig.js`, and `src/main.js`; awaiting user re-verification in Chrome.
+  - **Chrome Browser Verification:** **Partially verified by user** — Initial check found non-resizing canvas and `/favicon.ico` 404; both fixed in `index.html`, `src/config/gameConfig.js`, and `src/main.js`.
+- **Phase 2:**
+  - `npm run build` (`vite build`): **Passed** — transformed 15 modules cleanly in 642ms with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (UI navigation, team selection, settings persistence).
+- **Phase 3:**
+  - `npm run build` (`vite build`): **Passed** — transformed 21 modules cleanly with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (battlefield, castle, HUD, zero console errors, and Settings gear overlay after z-order fix).
+- **Phase 4:**
+  - `npm run build` (`vite build`): **Passed** — transformed 25 modules cleanly with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (squad spawning, formation movement, team colours, health bars).
+- **Phase 5:**
+  - **Node Matchup Verification:** **Passed** — verified all 9 attacker→defender combinations (`1.4x`, `0.7x`, `1.0x`) and `calculateFinalDamage()`.
+  - `npm run build` (`vite build`): **Passed** — transformed 29 modules cleanly in 513ms with exit code 0.
+  - **Chrome Browser Verification:** **Pending manual verification**.
 
 ## Known Issues
 
