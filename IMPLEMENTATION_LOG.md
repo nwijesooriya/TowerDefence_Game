@@ -78,6 +78,19 @@
 
 ---
 
+### Phase 5 — Combat System
+- **Status:** Completed (combat math verified; pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/combatConfig.js` — Centralized matchup multiplier matrix (`1.4x` / `0.7x` / `1.0x`), projectile config, and `calculateFinalDamage()`.
+  - `src/entities/ArrowProjectile.js` — Ranged arrow projectile traveling toward selected target (or last known position if target dies mid-flight) and applying damage safely.
+  - `src/ui/CombatEffects.js` — Simple melee sword slash and cavalry lance thrust visual effects.
+  - `src/entities/Troop.js` — Added `attackTimer`, `damageFlashTimer`, `attackLungeTimer`, `baseAttackDamage`, `levelDamageModifier`, and `TAKING_DAMAGE` / `ATTACKING` / `MOVING` / `DEAD` state handling.
+  - `src/systems/CombatSystem.js` — Target detection (nearest opposing-team enemy in range), melee & ranged attack execution, projectile updates, and safe dead-troop cleanup.
+  - `src/scenes/BattleScene.js` — Integrated `CombatSystem` into `update()` and replaced `Test Damage` with `Clear Field` for testing all matchups.
+- **Notes:** Enemy AI wave spawning and castle gate attacks will be implemented in Phase 6.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -108,6 +121,10 @@
   - **Chrome Browser Verification:** Verified by user (battlefield, castle, HUD, zero console errors, and Settings gear overlay after z-order fix).
 - **Phase 4:**
   - `npm run build` (`vite build`): **Passed** — transformed 25 modules cleanly with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (squad spawning, formation movement, team colours, health bars).
+- **Phase 5:**
+  - **Node Matchup Verification:** **Passed** — verified all 9 attacker→defender combinations (`1.4x`, `0.7x`, `1.0x`) and `calculateFinalDamage()`.
+  - `npm run build` (`vite build`): **Passed** — transformed 29 modules cleanly in 513ms with exit code 0.
   - **Chrome Browser Verification:** **Pending manual verification**.
 
 ## Known Issues

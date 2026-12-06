@@ -20,13 +20,18 @@ export class Troop {
     this.maxHp = Math.round(base.maxHp * (modifiers.hp ?? 1));
     this.hp = this.maxHp;
     this.moveSpeed = base.moveSpeed * (modifiers.moveSpeed ?? 1);
-    this.attackDamage = base.attackDamage * (modifiers.damage ?? 1);
+    this.baseAttackDamage = base.attackDamage;
+    this.levelDamageModifier = modifiers.damage ?? 1;
+    this.attackDamage = this.baseAttackDamage * this.levelDamageModifier;
     this.attackRange = base.attackRange;
     this.attackCooldown = Math.round(base.attackCooldown / (modifiers.attackFrequency ?? 1));
     this.bodyRadius = base.bodyRadius;
 
     this.state = TROOP_STATES.MOVING;
     this.animClock = (this.id % 7) * 0.45;
+    this.attackTimer = 0;
+    this.damageFlashTimer = 0;
+    this.attackLungeTimer = 0;
     this.isDestroyed = false;
 
     this.container = scene.add.container(x, y);
@@ -65,6 +70,34 @@ export class Troop {
     return !this.isDestroyed && this.state !== TROOP_STATES.DEAD && this.hp > 0;
   }
 
+  tickTimers(deltaMs) {
+    if (!this.isAlive()) return;
+
+    if (this.attackTimer > 0) {
+      this.attackTimer = Math.max(0, this.attackTimer - deltaMs);
+    }
+
+    if (this.damageFlashTimer > 0) {
+      this.damageFlashTimer = Math.max(0, this.damageFlashTimer - deltaMs);
+      this.visualContainer.alpha = this.damageFlashTimer > 0 ? 0.6 : 1;
+    }
+
+    if (this.attackLungeTimer > 0) {
+      this.attackLungeTimer = Math.max(0, this.attackLungeTimer - deltaMs);
+      this.visualContainer.x = this.attackLungeTimer > 0 ? this.direction * 6 : 0;
+    }
+  }
+
+  canAttack() {
+    return this.isAlive() && this.attackTimer <= 0;
+  }
+
+  triggerAttackAnim() {
+    this.attackTimer = this.attackCooldown;
+    this.attackLungeTimer = 140;
+    this.visualContainer.x = this.direction * 6;
+  }
+
   updateMovement(deltaMs, minX, maxX) {
     if (!this.isAlive()) return;
 
@@ -87,6 +120,11 @@ export class Troop {
 
     if (this.hp <= 0) {
       this.state = TROOP_STATES.DEAD;
+      this.visualContainer.alpha = 1;
+    } else {
+      this.state = TROOP_STATES.TAKING_DAMAGE;
+      this.damageFlashTimer = 130;
+      this.visualContainer.alpha = 0.6;
     }
     return this.hp;
   }

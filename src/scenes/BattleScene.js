@@ -4,6 +4,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config/gameConfig.js';
 import { TROOP_CLASSES } from '../config/troopConfig.js';
 import { Castle } from '../entities/Castle.js';
 import { gameState } from '../systems/GameState.js';
+import { CombatSystem } from '../systems/CombatSystem.js';
 import { spawnSquad } from '../systems/SquadSpawner.js';
 import { drawBattlefieldBackground } from '../ui/BattlefieldBackground.js';
 import { drawBattlefieldGround } from '../ui/BattlefieldGround.js';
@@ -43,10 +44,11 @@ export class BattleScene extends Phaser.Scene {
     this.hud.updateCastleHealth(this.castle);
     this.hud.setLevelAndWave(level, 1, level);
 
-    this.createPhase4TestBar(allyColor, enemyColor);
+    this.combatSystem = new CombatSystem(this);
+    this.createPhase5TestBar(allyColor, enemyColor);
   }
 
-  createPhase4TestBar(allyColor, enemyColor) {
+  createPhase5TestBar(allyColor, enemyColor) {
     const barY = GAME_HEIGHT - 56;
     this.add
       .rectangle(GAME_WIDTH / 2, barY, GAME_WIDTH - 32, 76, UI_COLORS.panelBg, 0.92)
@@ -76,17 +78,26 @@ export class BattleScene extends Phaser.Scene {
       container.setDepth(1001);
     }
 
-    const { container: dmgBtn } = createButton(
+    const { container: clearBtn } = createButton(
       this,
       1130,
       barY,
       176,
       44,
-      'Test Damage (-25)',
-      () => this.applyTestDamage(25),
+      'Clear Field',
+      () => this.clearField(),
       { fontSize: '15px', fillColor: 0x6b2824, hoverColor: 0x8c3530 }
     );
-    dmgBtn.setDepth(1001);
+    clearBtn.setDepth(1001);
+  }
+
+  clearField() {
+    this.combatSystem.clear();
+    for (const troop of [...this.allies, ...this.enemies]) {
+      troop.destroy();
+    }
+    this.allies = [];
+    this.enemies = [];
   }
 
   spawnTestSquad(team, troopClass, allyColor, enemyColor) {
@@ -106,20 +117,11 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  applyTestDamage(amount) {
-    for (const troop of [...this.allies, ...this.enemies]) {
-      if (troop.isAlive()) {
-        troop.takeDamage(amount);
-        if (!troop.isAlive()) {
-          troop.destroy();
-        }
-      }
-    }
-    this.allies = this.allies.filter((t) => t.isAlive());
-    this.enemies = this.enemies.filter((t) => t.isAlive());
-  }
-
   update(_time, delta) {
+    const result = this.combatSystem.update(delta, this.allies, this.enemies);
+    this.allies = result.allies;
+    this.enemies = result.enemies;
+
     const minX = BATTLEFIELD_CONFIG.castleGateX + 12;
     const maxX = BATTLEFIELD_CONFIG.battlefieldMaxX;
 
