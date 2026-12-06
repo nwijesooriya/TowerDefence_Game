@@ -1,4 +1,5 @@
 import { calculateFinalDamage } from '../config/combatConfig.js';
+import { ENEMY_GATE_ATTACK_CONFIG } from '../config/enemyConfig.js';
 import { TROOP_CLASSES, TROOP_STATES } from '../config/troopConfig.js';
 import { ArrowProjectile } from '../entities/ArrowProjectile.js';
 import { playMeleeAttackEffect } from '../ui/CombatEffects.js';
@@ -26,16 +27,28 @@ export class CombatSystem {
     return bestTarget;
   }
 
-  processTeamCombat(attackers, defenders) {
-    for (const troop of attackers) {
+  getGateAttackDistance(troop) {
+    if (troop.troopClass === TROOP_CLASSES.ARCHER) {
+      return Math.min(troop.attackRange, ENEMY_GATE_ATTACK_CONFIG.maxRangedGateDistance);
+    }
+    return Math.max(troop.attackRange, ENEMY_GATE_ATTACK_CONFIG.meleeGateReach);
+  }
+
+  canAttackCastleGate(troop, castle) {
+    if (!castle || castle.isDestroyed()) return false;
+    const gateFrontX = castle.gateX + ENEMY_GATE_ATTACK_CONFIG.gateStandOffX;
+    return troop.x - gateFrontX <= this.getGateAttackDistance(troop);
+  }
+
+  processAlliesCombat(allies, enemies) {
+    for (const troop of allies) {
       if (!troop.isAlive()) continue;
 
-      const target = this.findNearestTargetInRange(troop, defenders);
+      const target = this.findNearestTargetInRange(troop, enemies);
       if (target) {
         if (troop.damageFlashTimer <= 0) {
           troop.state = TROOP_STATES.ATTACKING;
         }
-
         if (troop.canAttack()) {
           const damage = calculateFinalDamage(
             troop.baseAttackDamage,
@@ -43,21 +56,7 @@ export class CombatSystem {
             target.troopClass,
             troop.levelDamageModifier
           );
-          troop.triggerAttackAnim();
-
-          if (troop.troopClass === TROOP_CLASSES.ARCHER) {
-            const arrow = new ArrowProjectile(this.scene, {
-              startX: troop.x + troop.direction * 14,
-              startY: troop.y - 22,
-              target,
-              damage,
-              attackerTeam: troop.team,
-            });
-            this.projectiles.push(arrow);
-          } else {
-            playMeleeAttackEffect(this.scene, troop, target.x, target.y);
-            target.takeDamage(damage);
-          }
+          this.performTroopAttack(troop, target, damage);
         }
       } else if (troop.damageFlashTimer <= 0) {
         troop.state = TROOP_STATES.MOVING;
@@ -65,7 +64,84 @@ export class CombatSystem {
     }
   }
 
-  update(deltaMs, allies, enemies) {
+  processEnemiesCombat(enemies, allies, castle, groundY, onCastleDamaged) {
+    for (const troop of enemies) {
+      if (!troop.isAlive()) continue;
+
+      const target = this.findNearestTargetInRange(troop, allies);
+      if (target) {
+        if (troop.damageFlashTimer <= 0) {
+          troop.state = TROOP_STATES.ATTACKING;
+        }
+        if (troop.canAttack()) {
+          const damage = calculateFinalDamage(
+            troop.baseAttackDamage,
+            troop.troopClass,
+            target.troopClass,
+            troop.levelDamageModifier
+          );
+          this.performTroopAttack(troop, target, damage);
+        }
+      } else if (this.canAttackCastleGate(troop, castle)) {
+        if (troop.damageFlashTimer <= 0) {
+          troop.state = TROOP_STATES.ATTACKING;
+        }
+        if (troop.canAttack()) {
+          this.performGateAttack(troop, castle, groundY, onCastleDamaged);
+        }
+      } else if (troop.damageFlashTimer <= 0) {
+        troop.state = TROOP_STATES.MOVING;
+      }
+    }
+  }
+
+  performTroopAttack(troop, target, damage) {
+    troop.triggerAttackAnim();
+
+    if (troop.troopClass === TROOP_CLASSES.ARCHER) {
+      const arrow = new ArrowProjectile(this.scene, {
+        startX: troop.x + troop.direction * 14,
+        startY: troop.y - 22,
+        target,
+        damage,
+        attackerTeam: troop.team,
+      });
+      this.projectiles.push(arrow);
+    } else {
+      playMeleeAttackEffect(this.scene, troop, target.x, target.y);
+      target.takeDamage(damage);
+    }
+  }
+
+  performGateAttack(troop, castle, groundY, onCastleDamaged) {
+    troop.triggerAttackAnim();
+    const damage = Math.round(troop.attackDamage);
+    const gateHitY = groundY - 26;
+
+    if (troop.troopClass === TROOP_CLASSES.ARCHER) {
+      const arrow = new ArrowProjectile(this.scene, {
+        startX: troop.x + troop.direction * 14,
+        startY: troop.y - 22,
+        targetX: castle.gateX,
+        targetY: gateHitY,
+        damage,
+        attackerTeam: troop.team,
+        onHit: (dmg) => {
+          if (!castle.isDestroyed()) {
+            castle.takeDamage(dmg);
+            if (onCastleDamaged) onCastleDamaged(castle);
+          }
+        },
+      });
+      this.projectiles.push(arrow);
+    } else {
+      playMeleeAttackEffect(this.scene, troop, castle.gateX, gateHitY);
+      castle.takeDamage(damage);
+      if (onCastleDamaged) onCastleDamaged(castle);
+    }
+  }
+
+  update(deltaMs, allies, enemies, { castle = null, groundY = 545, onCastleDamaged = null } = {}) {
     for (const troop of allies) {
       troop.tickTimers(deltaMs);
     }
@@ -73,8 +149,8 @@ export class CombatSystem {
       troop.tickTimers(deltaMs);
     }
 
-    this.processTeamCombat(allies, enemies);
-    this.processTeamCombat(enemies, allies);
+    this.processAlliesCombat(allies, enemies);
+    this.processEnemiesCombat(enemies, allies, castle, groundY, onCastleDamaged);
 
     for (const arrow of this.projectiles) {
       arrow.update(deltaMs);

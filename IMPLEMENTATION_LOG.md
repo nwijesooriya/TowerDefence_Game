@@ -91,6 +91,19 @@
 
 ---
 
+### Phase 6 — Enemy Spawning & Enemy AI
+- **Status:** Completed (composition verified; pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/enemyConfig.js` — Independent enemy stat modifiers (`ENEMY_BASE_MODIFIERS`) and gate attack reach config (`ENEMY_GATE_ATTACK_CONFIG`).
+  - `src/systems/EnemySpawner.js` — `pickRandomEnemyClasses()` (always 2 distinct classes, all 3 combinations possible) and `spawnEnemyWave()` (8 soldiers total: 4 + 4).
+  - `src/entities/ArrowProjectile.js` — Added optional `targetX`, `targetY`, `onHit` support for ranged attacks on the castle gate.
+  - `src/systems/CombatSystem.js` — Added enemy AI gate-attack behavior when no allied soldiers are in range and enemies reach the great gate from outside.
+  - `src/ui/OutcomeOverlay.js` — Reusable `showDefeatOverlay()` with Retry Level and Main Menu buttons.
+  - `src/scenes/BattleScene.js` — Wired enemy gate damage, castle health bar updates, defeat trigger, and `Spawn Enemy Wave (8)` test button.
+- **Notes:** Full 10-second preparation timer and player squad deployment lock/unlock will be implemented in Phase 7.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -125,6 +138,10 @@
 - **Phase 5:**
   - **Node Matchup Verification:** **Passed** — verified all 9 attacker→defender combinations (`1.4x`, `0.7x`, `1.0x`) and `calculateFinalDamage()`.
   - `npm run build` (`vite build`): **Passed** — transformed 29 modules cleanly in 513ms with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (no errors, range & matchup behavior tested).
+- **Phase 6:**
+  - **Node Composition Verification:** **Passed** — 1,000 trials of `pickRandomEnemyClasses()` produced zero duplicate classes and balanced counts across all 3 combinations (`archer+cavalry`, `archer+infantry`, `cavalry+infantry`).
+  - `npm run build` (`vite build`): **Passed** — transformed 32 modules cleanly in 855ms with exit code 0.
   - **Chrome Browser Verification:** **Pending manual verification**.
 
 ## Known Issues
