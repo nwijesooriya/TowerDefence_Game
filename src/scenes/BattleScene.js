@@ -1,40 +1,56 @@
 import Phaser from 'phaser';
 import { BATTLEFIELD_CONFIG } from '../config/battlefieldConfig.js';
 import { ENEMY_GATE_ATTACK_CONFIG } from '../config/enemyConfig.js';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config/gameConfig.js';
-import { TROOP_CLASSES, TROOP_STATS } from '../config/troopConfig.js';
+import { GAME_WIDTH } from '../config/gameConfig.js';
+import { WAVE_TIMING_CONFIG } from '../config/waveConfig.js';
+import { MAX_LEVELS, getLevelConfig } from '../data/levels.js';
 import { Castle } from '../entities/Castle.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
 import { spawnEnemyWave } from '../systems/EnemySpawner.js';
 import { gameState } from '../systems/GameState.js';
 import { spawnSquad } from '../systems/SquadSpawner.js';
+import { WaveDeploymentManager } from '../systems/WaveDeploymentManager.js';
 import { drawBattlefieldBackground } from '../ui/BattlefieldBackground.js';
 import { drawBattlefieldGround } from '../ui/BattlefieldGround.js';
 import { BattleHud } from '../ui/BattleHud.js';
 import { drawCastle } from '../ui/CastleView.js';
-import { showDefeatOverlay } from '../ui/OutcomeOverlay.js';
-import { UI_COLORS, createButton } from '../ui/uiComponents.js';
+import { DeploymentBar } from '../ui/DeploymentBar.js';
+import {
+  showCampaignVictoryOverlay,
+  showDefeatOverlay,
+  showLevelVictoryOverlay,
+} from '../ui/OutcomeOverlay.js';
+import { UI_COLORS } from '../ui/uiComponents.js';
 
 export class BattleScene extends Phaser.Scene {
   constructor() {
     super({ key: 'BattleScene' });
+    this.levelConfig = null;
     this.castle = null;
     this.hud = null;
     this.combatSystem = null;
+    this.waveManager = null;
+    this.deploymentBar = null;
     this.allies = [];
     this.enemies = [];
     this.isBattleOver = false;
-    this.enemyCompositionText = null;
+    this.isWaveTransitioning = false;
+    this.waveTransitionTimerMs = 0;
+    this.transitionBanner = null;
+    this.currentWave = 1;
   }
 
   create() {
     this.allies = [];
     this.enemies = [];
     this.isBattleOver = false;
+    this.isWaveTransitioning = false;
+    this.waveTransitionTimerMs = 0;
+    this.transitionBanner = null;
+    this.currentWave = 1;
 
     const allyColor = gameState.getSelectedTeam();
-    const enemyColor = gameState.getEnemyTeam();
-    const level = gameState.getCurrentLevel();
+    this.levelConfig = getLevelConfig(gameState.getCurrentLevel());
 
     // Separate visual layers: background, ground, and castle
     drawBattlefieldBackground(this, BATTLEFIELD_CONFIG.groundY);
@@ -42,82 +58,32 @@ export class BattleScene extends Phaser.Scene {
     drawCastle(this, BATTLEFIELD_CONFIG, allyColor);
 
     this.castle = new Castle(
-      BATTLEFIELD_CONFIG.defaultCastleMaxHp,
+      this.levelConfig.castleMaxHp,
       BATTLEFIELD_CONFIG.castleGateX,
       BATTLEFIELD_CONFIG.gateCheckpointX
     );
 
     this.hud = new BattleHud(this, 'BattleScene');
     this.hud.updateCastleHealth(this.castle);
-    this.hud.setLevelAndWave(level, 1, level);
+    this.hud.setLevelAndWave(
+      this.levelConfig.level,
+      this.currentWave,
+      this.levelConfig.waves
+    );
 
     this.combatSystem = new CombatSystem(this);
-    this.createPhase6TestBar(allyColor, enemyColor);
+    this.waveManager = new WaveDeploymentManager(BATTLEFIELD_CONFIG.gateCheckpointX);
+    this.deploymentBar = new DeploymentBar(this, (troopClass) =>
+      this.handleDeploySelection(troopClass)
+    );
+    this.deploymentBar.sync(this.waveManager);
   }
 
-  createPhase6TestBar(allyColor, enemyColor) {
-    const barY = GAME_HEIGHT - 56;
-    this.add
-      .rectangle(GAME_WIDTH / 2, barY, GAME_WIDTH - 32, 76, UI_COLORS.panelBg, 0.92)
-      .setStrokeStyle(2, UI_COLORS.panelBorder)
-      .setDepth(1000);
+  handleDeploySelection(troopClass) {
+    if (this.isBattleOver || this.isWaveTransitioning) return;
+    if (!this.waveManager.canSelectClass(troopClass)) return;
 
-    const allyButtons = [
-      { label: 'Ally Infantry', x: 115, cls: TROOP_CLASSES.INFANTRY },
-      { label: 'Ally Cavalry', x: 275, cls: TROOP_CLASSES.CAVALRY },
-      { label: 'Ally Archer', x: 435, cls: TROOP_CLASSES.ARCHER },
-    ];
-
-    for (const btn of allyButtons) {
-      const { container } = createButton(
-        this,
-        btn.x,
-        barY,
-        146,
-        44,
-        btn.label,
-        () => this.spawnTestAllySquad(btn.cls, allyColor),
-        { fontSize: '15px' }
-      );
-      container.setDepth(1001);
-    }
-
-    const { container: enemyWaveBtn } = createButton(
-      this,
-      660,
-      barY,
-      210,
-      44,
-      'Spawn Enemy Wave (8)',
-      () => this.spawnTestEnemyWave(enemyColor),
-      { fontSize: '15px', fillColor: 0x4f3524, hoverColor: 0x6b4730 }
-    );
-    enemyWaveBtn.setDepth(1001);
-
-    this.enemyCompositionText = this.add
-      .text(895, barY, 'Enemy Wave: None', {
-        fontFamily: 'sans-serif',
-        fontSize: '15px',
-        color: UI_COLORS.textGold,
-      })
-      .setOrigin(0.5)
-      .setDepth(1001);
-
-    const { container: clearBtn } = createButton(
-      this,
-      1130,
-      barY,
-      176,
-      44,
-      'Clear Field',
-      () => this.clearField(),
-      { fontSize: '15px', fillColor: 0x6b2824, hoverColor: 0x8c3530 }
-    );
-    clearBtn.setDepth(1001);
-  }
-
-  spawnTestAllySquad(troopClass, allyColor) {
-    if (this.isBattleOver) return;
+    const allyColor = gameState.getSelectedTeam();
     const squad = spawnSquad(this, {
       troopClass,
       team: 'ally',
@@ -125,30 +91,23 @@ export class BattleScene extends Phaser.Scene {
       spawnX: BATTLEFIELD_CONFIG.castleGateX,
       groundY: BATTLEFIELD_CONFIG.groundY,
     });
+
     this.allies.push(...squad);
+    this.waveManager.recordDeployment(troopClass, squad);
+    this.deploymentBar.sync(this.waveManager);
   }
 
-  spawnTestEnemyWave(enemyColor) {
-    if (this.isBattleOver) return;
+  spawnCurrentEnemyWave() {
+    const enemyColor = gameState.getEnemyTeam();
     const wave = spawnEnemyWave(this, {
       enemyColorKey: enemyColor,
       spawnX: BATTLEFIELD_CONFIG.enemySpawnX,
       groundY: BATTLEFIELD_CONFIG.groundY,
+      levelModifiers: this.levelConfig.enemyModifiers,
     });
+
     this.enemies.push(...wave.soldiers);
-
-    const names = wave.classes.map((c) => TROOP_STATS[c].label).join(' + ');
-    this.enemyCompositionText.setText(`Enemy Wave: ${names}`);
-  }
-
-  clearField() {
-    this.combatSystem.clear();
-    for (const troop of [...this.allies, ...this.enemies]) {
-      troop.destroy();
-    }
-    this.allies = [];
-    this.enemies = [];
-    this.enemyCompositionText.setText('Enemy Wave: None');
+    this.waveManager.setEnemyClasses(wave.classes);
   }
 
   handleCastleDamaged(castle) {
@@ -158,8 +117,83 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  handleWaveComplete() {
+    this.combatSystem.clear();
+
+    if (this.currentWave < this.levelConfig.waves) {
+      this.beginWaveTransition();
+      return;
+    }
+
+    this.triggerLevelVictory();
+  }
+
+  beginWaveTransition() {
+    this.isWaveTransitioning = true;
+    this.waveTransitionTimerMs = WAVE_TIMING_CONFIG.waveTransitionDurationMs;
+
+    const nextWave = this.currentWave + 1;
+    const banner = this.add.container(GAME_WIDTH / 2, 165).setDepth(1500);
+    const bg = this.add
+      .rectangle(0, 0, 520, 66, UI_COLORS.panelBg, 0.95)
+      .setStrokeStyle(2, UI_COLORS.panelBorder);
+    const text = this.add
+      .text(0, 0, `Wave ${this.currentWave} Cleared! Preparing Wave ${nextWave}...`, {
+        fontFamily: 'Georgia, serif',
+        fontSize: '22px',
+        fontStyle: 'bold',
+        color: UI_COLORS.textGold,
+      })
+      .setOrigin(0.5);
+
+    banner.add([bg, text]);
+    this.transitionBanner = banner;
+  }
+
+  finishWaveTransition() {
+    if (this.transitionBanner) {
+      this.transitionBanner.destroy(true);
+      this.transitionBanner = null;
+    }
+    this.isWaveTransitioning = false;
+    this.currentWave += 1;
+
+    this.hud.setLevelAndWave(
+      this.levelConfig.level,
+      this.currentWave,
+      this.levelConfig.waves
+    );
+    this.waveManager.resetWave(this.currentWave);
+    this.deploymentBar.sync(this.waveManager);
+  }
+
+  triggerLevelVictory() {
+    this.isBattleOver = true;
+
+    if (this.levelConfig.level < MAX_LEVELS) {
+      showLevelVictoryOverlay(this, {
+        levelNumber: this.levelConfig.level,
+        onNextLevel: () => {
+          gameState.setCurrentLevel(this.levelConfig.level + 1);
+          this.scene.restart();
+        },
+        onMainMenu: () => this.scene.start('MainMenuScene'),
+      });
+    } else {
+      showCampaignVictoryOverlay(this, {
+        teamColorKey: gameState.getSelectedTeam(),
+        onMainMenu: () => this.scene.start('MainMenuScene'),
+      });
+    }
+  }
+
   triggerDefeat() {
     this.isBattleOver = true;
+    this.isWaveTransitioning = false;
+    if (this.transitionBanner) {
+      this.transitionBanner.destroy(true);
+      this.transitionBanner = null;
+    }
     this.combatSystem.clear();
     showDefeatOverlay(this, {
       onRetry: () => this.scene.restart(),
@@ -170,6 +204,14 @@ export class BattleScene extends Phaser.Scene {
   update(_time, delta) {
     if (this.isBattleOver) return;
 
+    if (this.isWaveTransitioning) {
+      this.waveTransitionTimerMs -= delta;
+      if (this.waveTransitionTimerMs <= 0) {
+        this.finishWaveTransition();
+      }
+      return;
+    }
+
     const result = this.combatSystem.update(delta, this.allies, this.enemies, {
       castle: this.castle,
       groundY: BATTLEFIELD_CONFIG.groundY,
@@ -179,6 +221,22 @@ export class BattleScene extends Phaser.Scene {
     this.enemies = result.enemies;
 
     if (this.isBattleOver) return;
+
+    const { shouldSpawnEnemies, waveJustCompleted } = this.waveManager.update(
+      delta,
+      this.enemies.length
+    );
+
+    if (shouldSpawnEnemies) {
+      this.spawnCurrentEnemyWave();
+    }
+
+    this.deploymentBar.sync(this.waveManager);
+
+    if (waveJustCompleted) {
+      this.handleWaveComplete();
+      return;
+    }
 
     const enemyMinX =
       BATTLEFIELD_CONFIG.castleGateX + ENEMY_GATE_ATTACK_CONFIG.gateStandOffX;

@@ -104,6 +104,28 @@
 
 ---
 
+### Phase 7 — Player Deployment & Wave Management
+- **Status:** Completed (deployment state machine verified; pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/waveConfig.js` — Adjustable wave timing config (`preparationDurationMs: 10000`, `secondSquadUnlockTimeoutMs: 9000`) and deployment phase constants.
+  - `src/systems/WaveDeploymentManager.js` — Enforces 10s preparation timer, hidden enemy reveal at spawn, 1st squad selection, exterior gate checkpoint lock + 9s timeout fallback, 2nd squad restriction (different class, max 2 squads per wave), and wave completion detection.
+  - `src/ui/DeploymentBar.js` — Bottom deployment UI displaying preparation countdown, hidden/revealed enemy composition, 3 troop class buttons with visual locked/used states, and Squad 1 / Squad 2 status.
+  - `src/ui/OutcomeOverlay.js` — Added `showWaveCompleteOverlay()`.
+  - `src/scenes/BattleScene.js` — Replaced Phase 6 test buttons with real `WaveDeploymentManager` + `DeploymentBar` flow.
+- **Notes:** 5-level campaign progression, centralized level difficulty scaling, and Level 5 King victory screen will be implemented in Phase 8.
+
+---
+
+### Phase 8 — Five Levels & Difficulty Progression
+- **Status:** Completed (level data verified; pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/data/levels.js` — Centralized 5-level campaign config (`waves` 1..5, `castleMaxHp` 1000..1400, gradual `enemyModifiers` for `hp`, `damage`, `moveSpeed`, `attackFrequency`).
+  - `src/ui/OutcomeOverlay.js` — Added `showLevelVictoryOverlay()` (Next Level / Main Menu) and `showCampaignVictoryOverlay()` (crowned medieval king with bounce animation, `"Long Live the King!"`, Return to Main Menu).
+  - `src/scenes/BattleScene.js` — Implemented level-based wave limits, automatic wave-transition banner (`2.5s`), surviving ally health preservation across waves without healing, castle HP carry-over within a level, and full army/castle reset between levels.
+- **Notes:** Audio system (`AudioManager` + Music/SFX playback) will be implemented in Phase 9.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -142,6 +164,14 @@
 - **Phase 6:**
   - **Node Composition Verification:** **Passed** — 1,000 trials of `pickRandomEnemyClasses()` produced zero duplicate classes and balanced counts across all 3 combinations (`archer+cavalry`, `archer+infantry`, `cavalry+infantry`).
   - `npm run build` (`vite build`): **Passed** — transformed 32 modules cleanly in 855ms with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (enemy spawning, combat, gate damage, defeat flow).
+- **Phase 7:**
+  - **Node Deployment Rules Verification:** **Passed** — verified 10s prep timer, gate-exit lock, dead/checkpoint unlock, 2nd squad class restriction, max-2-squads enforcement, and wave completion.
+  - `npm run build` (`vite build`): **Passed** — transformed 35 modules cleanly in 633ms with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (deployment rules, checkpoint behavior).
+- **Phase 8:**
+  - **Node Level Config Verification:** **Passed** — verified Levels 1–5 wave counts (1–5) and castle HP (1000–1400).
+  - `npm run build` (`vite build`): **Passed** — transformed 36 modules cleanly in 655ms with exit code 0.
   - **Chrome Browser Verification:** **Pending manual verification**.
 
 ## Known Issues
