@@ -12,8 +12,10 @@ export class SettingsScene extends Phaser.Scene {
   create(data = {}) {
     this.scene.bringToTop();
     const callerSceneKey = data.callerSceneKey;
+    const isInBattle = callerSceneKey === 'BattleScene';
     const centerX = GAME_WIDTH / 2;
     const centerY = GAME_HEIGHT / 2;
+    const panelHeight = isInBattle ? 450 : 380;
 
     // Input-blocking overlay behind the settings panel
     this.add
@@ -21,11 +23,11 @@ export class SettingsScene extends Phaser.Scene {
       .setInteractive();
 
     this.add
-      .rectangle(centerX, centerY, 520, 380, UI_COLORS.panelBg, 0.98)
+      .rectangle(centerX, centerY, 540, panelHeight, UI_COLORS.panelBg, 0.98)
       .setStrokeStyle(3, UI_COLORS.panelBorder);
 
     this.add
-      .text(centerX, centerY - 140, 'Settings', {
+      .text(centerX, centerY - panelHeight / 2 + 48, 'Settings', {
         fontFamily: 'Georgia, serif',
         fontSize: '34px',
         fontStyle: 'bold',
@@ -33,10 +35,12 @@ export class SettingsScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    const sliderOffset = isInBattle ? -70 : -45;
+
     createVolumeSlider(
       this,
       centerX,
-      centerY - 45,
+      centerY + sliderOffset,
       380,
       'Music Volume',
       settingsManager.getMusicVolume(),
@@ -46,30 +50,74 @@ export class SettingsScene extends Phaser.Scene {
     createVolumeSlider(
       this,
       centerX,
-      centerY + 45,
+      centerY + sliderOffset + 88,
       380,
       'Sound Effects Volume',
       settingsManager.getSfxVolume(),
       (value) => settingsManager.setSfxVolume(value)
     );
 
-    createButton(
-      this,
-      centerX,
-      centerY + 135,
-      180,
-      50,
-      'Close',
-      () => {
-        if (callerSceneKey) {
+    if (isInBattle) {
+      createButton(
+        this,
+        centerX - 115,
+        centerY + 105,
+        200,
+        48,
+        'Restart Level',
+        () => {
+          audioManager.stopAllSfx();
+          this.scene.stop('BattleScene');
+          this.scene.start('BattleScene');
+        },
+        { fontSize: '20px' }
+      );
+
+      createButton(
+        this,
+        centerX + 115,
+        centerY + 105,
+        200,
+        48,
+        'Main Menu',
+        () => {
+          audioManager.stopAllSfx();
+          audioManager.stopMusic();
+          this.scene.stop('BattleScene');
+          this.scene.start('MainMenuScene');
+        },
+        { fontSize: '20px' }
+      );
+
+      createButton(
+        this,
+        centerX,
+        centerY + 170,
+        200,
+        48,
+        'Close',
+        () => {
           this.scene.resume(callerSceneKey);
-          if (callerSceneKey === 'BattleScene') {
-            audioManager.resumeMusic();
+          this.scene.stop();
+        },
+        { fontSize: '22px' }
+      );
+    } else {
+      createButton(
+        this,
+        centerX,
+        centerY + 135,
+        180,
+        50,
+        'Close',
+        () => {
+          if (callerSceneKey) {
+            this.scene.resume(callerSceneKey);
           }
-        }
-        this.scene.stop();
-      },
-      { fontSize: '22px' }
-    );
+          this.scene.stop();
+        },
+        { fontSize: '22px' }
+      );
+    }
   }
 }

@@ -8,6 +8,7 @@ class AudioManager {
     this.currentMusic = null;
     this.currentMusicKey = null;
     this.pendingMusicKey = null;
+    this.activeSfx = new Set();
     this.unsubscribeSettings = null;
   }
 
@@ -16,9 +17,14 @@ class AudioManager {
     this.cache = cacheManager;
 
     if (!this.unsubscribeSettings) {
-      this.unsubscribeSettings = settingsManager.subscribe(({ musicVolume }) => {
+      this.unsubscribeSettings = settingsManager.subscribe(({ musicVolume, sfxVolume }) => {
         if (this.currentMusic && typeof this.currentMusic.setVolume === 'function') {
           this.currentMusic.setVolume(musicVolume);
+        }
+        for (const sfx of this.activeSfx) {
+          if (sfx && typeof sfx.setVolume === 'function') {
+            sfx.setVolume(sfxVolume);
+          }
         }
       });
     }
@@ -91,8 +97,26 @@ class AudioManager {
     const volume = Math.max(0, Math.min(1, settingsManager.getSfxVolume() * volumeScale));
     if (volume <= 0) return false;
 
-    this.sound.play(key, { volume });
+    const sfx = this.sound.add(key, { volume });
+    this.activeSfx.add(sfx);
+
+    const cleanup = () => {
+      this.activeSfx.delete(sfx);
+      sfx.destroy();
+    };
+
+    sfx.once('complete', cleanup);
+    sfx.once('stop', cleanup);
+    sfx.play();
     return true;
+  }
+
+  stopAllSfx() {
+    for (const sfx of [...this.activeSfx]) {
+      this.activeSfx.delete(sfx);
+      sfx.stop();
+      sfx.destroy();
+    }
   }
 
   getMissingAssets() {

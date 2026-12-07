@@ -82,6 +82,7 @@ export class BattleScene extends Phaser.Scene {
 
     audioManager.playMusic(AUDIO_KEYS.MUSIC_BATTLE);
     this.events.once('shutdown', () => {
+      audioManager.stopAllSfx();
       audioManager.stopMusic();
     });
   }
@@ -188,6 +189,8 @@ export class BattleScene extends Phaser.Scene {
         onMainMenu: () => this.scene.start('MainMenuScene'),
       });
     } else {
+      audioManager.stopAllSfx();
+      audioManager.playMusic(AUDIO_KEYS.MUSIC_KING_CELEBRATION);
       showCampaignVictoryOverlay(this, {
         teamColorKey: gameState.getSelectedTeam(),
         onMainMenu: () => this.scene.start('MainMenuScene'),
@@ -203,6 +206,9 @@ export class BattleScene extends Phaser.Scene {
       this.transitionBanner = null;
     }
     this.combatSystem.clear();
+    audioManager.stopAllSfx();
+    audioManager.stopMusic();
+    audioManager.playSfx(AUDIO_KEYS.SFX_DEFEAT);
     showDefeatOverlay(this, {
       onRetry: () => this.scene.restart(),
       onMainMenu: () => this.scene.start('MainMenuScene'),

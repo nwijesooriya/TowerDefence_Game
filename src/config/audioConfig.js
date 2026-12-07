@@ -1,6 +1,7 @@
 export const AUDIO_KEYS = {
   MUSIC_MENU: 'music_menu',
   MUSIC_BATTLE: 'music_battle',
+  MUSIC_KING_CELEBRATION: 'music_king_celebration',
   SFX_BUTTON_CLICK: 'sfx_button_click',
   SFX_SWORD_ATTACK: 'sfx_sword_attack',
   SFX_LANCE_ATTACK: 'sfx_lance_attack',
@@ -8,6 +9,7 @@ export const AUDIO_KEYS = {
   SFX_ARROW_IMPACT: 'sfx_arrow_impact',
   SFX_CASTLE_DAMAGE: 'sfx_castle_damage',
   SFX_SOLDIER_DEATH: 'sfx_soldier_death',
+  SFX_DEFEAT: 'sfx_defeat',
 };
 
 export const AUDIO_ASSET_MANIFEST = [
@@ -22,6 +24,12 @@ export const AUDIO_ASSET_MANIFEST = [
     filename: 'music_battle.mp3',
     category: 'music',
     description: 'Medieval battle background music loop',
+  },
+  {
+    key: AUDIO_KEYS.MUSIC_KING_CELEBRATION,
+    filename: 'music_king_celebration.mp3',
+    category: 'music',
+    description: 'Final Level 5 campaign victory celebration music',
   },
   {
     key: AUDIO_KEYS.SFX_BUTTON_CLICK,
@@ -64,5 +72,11 @@ export const AUDIO_ASSET_MANIFEST = [
     filename: 'sfx_soldier_death.mp3',
     category: 'sfx',
     description: 'Soldier defeated sound',
+  },
+  {
+    key: AUDIO_KEYS.SFX_DEFEAT,
+    filename: 'sfx_defeat.mp3',
+    category: 'sfx',
+    description: 'Single battle defeat sound',
   },
 ];

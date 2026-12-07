@@ -127,13 +127,14 @@
 ---
 
 ### Phase 9 — Audio System & Settings Integration
-- **Status:** Completed (awaiting user-supplied audio files and manual Chrome verification)
+- **Status:** Completed (all 11 audio files supplied in `public/assets/audio/`; pending manual Chrome verification)
 - **Files Created / Modified:**
-  - `src/config/audioConfig.js` — Audio keys and asset manifest (`music_menu`, `music_battle`, `sfx_button_click`, `sfx_sword_attack`, `sfx_lance_attack`, `sfx_arrow_shoot`, `sfx_arrow_impact`, `sfx_castle_damage`, `sfx_soldier_death`).
-  - `src/systems/AudioManager.js` — Reusable Phaser audio manager handling independent music & SFX volumes, `SettingsManager` subscription, browser autoplay lock (`sound.locked` / `unlocked`), duplicate-music prevention, pause/resume/stop on scene transitions, and graceful missing-file handling.
-  - `src/scenes/BootScene.js` — Discovers existing audio files in `public/assets/audio/` via Vite `import.meta.glob` (preventing 404s for unsupplied files) and initializes `audioManager`.
-  - `src/ui/uiComponents.js`, `src/scenes/SettingsScene.js`, `src/scenes/MainMenuScene.js`, `src/scenes/BattleScene.js`, `src/ui/DeploymentBar.js`, `src/systems/CombatSystem.js`, `src/entities/ArrowProjectile.js` — Wired music lifecycle, battle pause/resume on Settings open/close, and SFX triggers.
-- **Notes:** No copyrighted audio was downloaded. `public/assets/audio/` currently has no supplied `.mp3`/`.ogg`/`.wav` files; `AudioManager` handles missing files cleanly without errors.
+  - `src/config/audioConfig.js` — Audio keys and asset manifest for all 11 tracks (`music_menu`, `music_battle`, `music_king_celebration`, `sfx_button_click`, `sfx_sword_attack`, `sfx_lance_attack`, `sfx_arrow_shoot`, `sfx_arrow_impact`, `sfx_castle_damage`, `sfx_soldier_death`, `sfx_defeat`).
+  - `src/systems/AudioManager.js` — Reusable Phaser audio manager handling independent music & SFX volumes, active SFX tracking + `stopAllSfx()`, `SettingsManager` subscription, browser autoplay lock, duplicate-music prevention, and graceful missing-file handling.
+  - `src/scenes/BootScene.js` — Discovers existing audio files in `public/assets/audio/` via Vite `import.meta.glob` and initializes `audioManager`.
+  - `src/ui/uiComponents.js`, `src/scenes/SettingsScene.js` — In `BattleScene`, opening Settings stops active SFX while keeping background music playing, and adds **Restart Level** and **Main Menu** options inside the Settings panel. Main Menu / Team Select behavior unchanged.
+  - `src/scenes/MainMenuScene.js`, `src/scenes/BattleScene.js`, `src/ui/DeploymentBar.js`, `src/systems/CombatSystem.js`, `src/entities/ArrowProjectile.js` — Wired music lifecycle (including `music_king_celebration` on Level 5 victory and `sfx_defeat` on defeat) and SFX triggers.
+- **Notes:** All 11 audio files verified present in `public/assets/audio/`.
 
 ---
 
@@ -185,8 +186,8 @@
   - `npm run build` (`vite build`): **Passed** — transformed 36 modules cleanly in 655ms with exit code 0.
   - **Chrome Browser Verification:** **Pending manual verification**.
 - **Phase 9:**
-  - `npm run build` (`vite build`): **Passed** — transformed 38 modules cleanly in 620ms with exit code 0.
-  - **Chrome Browser Verification:** **Pending manual verification** (music/SFX playback requires user-supplied audio files in `public/assets/audio/`).
+  - `npm run build` (`vite build`): **Passed** — transformed 38 modules cleanly in 620ms with exit code 0 (and verified again after adding `music_king_celebration`, `sfx_defeat`, battle SFX stop on Settings open, and Restart/Main Menu buttons).
+  - **Chrome Browser Verification:** **Pending manual verification**.
 
 ## Known Issues
 
