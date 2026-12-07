@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/gameConfig.js';
+import { audioManager } from '../systems/AudioManager.js';
 import { settingsManager } from '../systems/SettingsManager.js';
 import { UI_COLORS, createButton, createVolumeSlider } from '../ui/uiComponents.js';
 
@@ -62,6 +63,9 @@ export class SettingsScene extends Phaser.Scene {
       () => {
         if (callerSceneKey) {
           this.scene.resume(callerSceneKey);
+          if (callerSceneKey === 'BattleScene') {
+            audioManager.resumeMusic();
+          }
         }
         this.scene.stop();
       },

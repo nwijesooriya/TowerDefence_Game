@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
+import { AUDIO_KEYS } from '../config/audioConfig.js';
 import { BATTLEFIELD_CONFIG } from '../config/battlefieldConfig.js';
 import { ENEMY_GATE_ATTACK_CONFIG } from '../config/enemyConfig.js';
 import { GAME_WIDTH } from '../config/gameConfig.js';
 import { WAVE_TIMING_CONFIG } from '../config/waveConfig.js';
 import { MAX_LEVELS, getLevelConfig } from '../data/levels.js';
 import { Castle } from '../entities/Castle.js';
+import { audioManager } from '../systems/AudioManager.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
 import { spawnEnemyWave } from '../systems/EnemySpawner.js';
 import { gameState } from '../systems/GameState.js';
@@ -77,6 +79,11 @@ export class BattleScene extends Phaser.Scene {
       this.handleDeploySelection(troopClass)
     );
     this.deploymentBar.sync(this.waveManager);
+
+    audioManager.playMusic(AUDIO_KEYS.MUSIC_BATTLE);
+    this.events.once('shutdown', () => {
+      audioManager.stopMusic();
+    });
   }
 
   handleDeploySelection(troopClass) {
@@ -111,6 +118,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   handleCastleDamaged(castle) {
+    audioManager.playSfx(AUDIO_KEYS.SFX_CASTLE_DAMAGE);
     this.hud.updateCastleHealth(castle);
     if (castle.isDestroyed() && !this.isBattleOver) {
       this.triggerDefeat();

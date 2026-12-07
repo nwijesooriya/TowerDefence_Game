@@ -1,7 +1,9 @@
+import { AUDIO_KEYS } from '../config/audioConfig.js';
 import { calculateFinalDamage } from '../config/combatConfig.js';
 import { ENEMY_GATE_ATTACK_CONFIG } from '../config/enemyConfig.js';
 import { TROOP_CLASSES, TROOP_STATES } from '../config/troopConfig.js';
 import { ArrowProjectile } from '../entities/ArrowProjectile.js';
+import { audioManager } from './AudioManager.js';
 import { playMeleeAttackEffect } from '../ui/CombatEffects.js';
 
 export class CombatSystem {
@@ -99,6 +101,7 @@ export class CombatSystem {
     troop.triggerAttackAnim();
 
     if (troop.troopClass === TROOP_CLASSES.ARCHER) {
+      audioManager.playSfx(AUDIO_KEYS.SFX_ARROW_SHOOT);
       const arrow = new ArrowProjectile(this.scene, {
         startX: troop.x + troop.direction * 14,
         startY: troop.y - 22,
@@ -108,6 +111,11 @@ export class CombatSystem {
       });
       this.projectiles.push(arrow);
     } else {
+      const sfxKey =
+        troop.troopClass === TROOP_CLASSES.CAVALRY
+          ? AUDIO_KEYS.SFX_LANCE_ATTACK
+          : AUDIO_KEYS.SFX_SWORD_ATTACK;
+      audioManager.playSfx(sfxKey);
       playMeleeAttackEffect(this.scene, troop, target.x, target.y);
       target.takeDamage(damage);
     }
@@ -119,6 +127,7 @@ export class CombatSystem {
     const gateHitY = groundY - 26;
 
     if (troop.troopClass === TROOP_CLASSES.ARCHER) {
+      audioManager.playSfx(AUDIO_KEYS.SFX_ARROW_SHOOT);
       const arrow = new ArrowProjectile(this.scene, {
         startX: troop.x + troop.direction * 14,
         startY: troop.y - 22,
@@ -135,6 +144,11 @@ export class CombatSystem {
       });
       this.projectiles.push(arrow);
     } else {
+      const sfxKey =
+        troop.troopClass === TROOP_CLASSES.CAVALRY
+          ? AUDIO_KEYS.SFX_LANCE_ATTACK
+          : AUDIO_KEYS.SFX_SWORD_ATTACK;
+      audioManager.playSfx(sfxKey);
       playMeleeAttackEffect(this.scene, troop, castle.gateX, gateHitY);
       castle.takeDamage(damage);
       if (onCastleDamaged) onCastleDamaged(castle);
@@ -157,11 +171,13 @@ export class CombatSystem {
     }
     this.projectiles = this.projectiles.filter((p) => p.active);
 
+    let anyDied = false;
     const aliveAllies = [];
     for (const troop of allies) {
       if (troop.isAlive()) {
         aliveAllies.push(troop);
       } else {
+        anyDied = true;
         troop.destroy();
       }
     }
@@ -171,8 +187,13 @@ export class CombatSystem {
       if (troop.isAlive()) {
         aliveEnemies.push(troop);
       } else {
+        anyDied = true;
         troop.destroy();
       }
+    }
+
+    if (anyDied) {
+      audioManager.playSfx(AUDIO_KEYS.SFX_SOLDIER_DEATH);
     }
 
     return { allies: aliveAllies, enemies: aliveEnemies };

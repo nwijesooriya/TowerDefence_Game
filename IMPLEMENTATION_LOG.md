@@ -126,6 +126,17 @@
 
 ---
 
+### Phase 9 — Audio System & Settings Integration
+- **Status:** Completed (awaiting user-supplied audio files and manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/audioConfig.js` — Audio keys and asset manifest (`music_menu`, `music_battle`, `sfx_button_click`, `sfx_sword_attack`, `sfx_lance_attack`, `sfx_arrow_shoot`, `sfx_arrow_impact`, `sfx_castle_damage`, `sfx_soldier_death`).
+  - `src/systems/AudioManager.js` — Reusable Phaser audio manager handling independent music & SFX volumes, `SettingsManager` subscription, browser autoplay lock (`sound.locked` / `unlocked`), duplicate-music prevention, pause/resume/stop on scene transitions, and graceful missing-file handling.
+  - `src/scenes/BootScene.js` — Discovers existing audio files in `public/assets/audio/` via Vite `import.meta.glob` (preventing 404s for unsupplied files) and initializes `audioManager`.
+  - `src/ui/uiComponents.js`, `src/scenes/SettingsScene.js`, `src/scenes/MainMenuScene.js`, `src/scenes/BattleScene.js`, `src/ui/DeploymentBar.js`, `src/systems/CombatSystem.js`, `src/entities/ArrowProjectile.js` — Wired music lifecycle, battle pause/resume on Settings open/close, and SFX triggers.
+- **Notes:** No copyrighted audio was downloaded. `public/assets/audio/` currently has no supplied `.mp3`/`.ogg`/`.wav` files; `AudioManager` handles missing files cleanly without errors.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -173,6 +184,9 @@
   - **Node Level Config Verification:** **Passed** — verified Levels 1–5 wave counts (1–5) and castle HP (1000–1400).
   - `npm run build` (`vite build`): **Passed** — transformed 36 modules cleanly in 655ms with exit code 0.
   - **Chrome Browser Verification:** **Pending manual verification**.
+- **Phase 9:**
+  - `npm run build` (`vite build`): **Passed** — transformed 38 modules cleanly in 620ms with exit code 0.
+  - **Chrome Browser Verification:** **Pending manual verification** (music/SFX playback requires user-supplied audio files in `public/assets/audio/`).
 
 ## Known Issues
 

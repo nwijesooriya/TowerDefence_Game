@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { AUDIO_KEYS } from '../config/audioConfig.js';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/gameConfig.js';
+import { audioManager } from '../systems/AudioManager.js';
 import {
   UI_COLORS,
   createButton,
@@ -13,6 +15,12 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   create() {
+    if (audioManager.hasAudio(AUDIO_KEYS.MUSIC_MENU)) {
+      audioManager.playMusic(AUDIO_KEYS.MUSIC_MENU);
+    } else {
+      audioManager.stopMusic();
+    }
+
     drawMedievalBackdrop(this);
 
     const centerX = GAME_WIDTH / 2;
