@@ -132,9 +132,10 @@ export function createSettingsButton(scene, x, y, callerSceneKey) {
 
   bg.on('pointerup', () => {
     if (scene.scene.isActive('SettingsScene')) return;
-    audioManager.playSfx(AUDIO_KEYS.SFX_BUTTON_CLICK);
     if (callerSceneKey === 'BattleScene') {
-      audioManager.pauseMusic();
+      audioManager.stopAllSfx();
+    } else {
+      audioManager.playSfx(AUDIO_KEYS.SFX_BUTTON_CLICK);
     }
     scene.scene.pause(callerSceneKey);
     scene.scene.launch('SettingsScene', { callerSceneKey });
