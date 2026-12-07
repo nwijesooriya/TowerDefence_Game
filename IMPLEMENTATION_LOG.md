@@ -126,6 +126,29 @@
 
 ---
 
+### Phase 9 — Audio System & Settings Integration
+- **Status:** Completed (all 11 audio files supplied in `public/assets/audio/`; pending manual Chrome verification)
+- **Files Created / Modified:**
+  - `src/config/audioConfig.js` — Audio keys and asset manifest for all 11 tracks (`music_menu`, `music_battle`, `music_king_celebration`, `sfx_button_click`, `sfx_sword_attack`, `sfx_lance_attack`, `sfx_arrow_shoot`, `sfx_arrow_impact`, `sfx_castle_damage`, `sfx_soldier_death`, `sfx_defeat`).
+  - `src/systems/AudioManager.js` — Reusable Phaser audio manager handling independent music & SFX volumes, active SFX tracking + `stopAllSfx()`, `SettingsManager` subscription, browser autoplay lock, duplicate-music prevention, and graceful missing-file handling.
+  - `src/scenes/BootScene.js` — Discovers existing audio files in `public/assets/audio/` via Vite `import.meta.glob` and initializes `audioManager`.
+  - `src/ui/uiComponents.js`, `src/scenes/SettingsScene.js` — In `BattleScene`, opening Settings stops active SFX while keeping background music playing, and adds **Restart Level** and **Main Menu** options inside the Settings panel. Main Menu / Team Select behavior unchanged.
+  - `src/scenes/MainMenuScene.js`, `src/scenes/BattleScene.js`, `src/ui/DeploymentBar.js`, `src/systems/CombatSystem.js`, `src/entities/ArrowProjectile.js` — Wired music lifecycle (including `music_king_celebration` on Level 5 victory and `sfx_defeat` on defeat) and SFX triggers.
+- **Notes:** All 11 audio files verified present in `public/assets/audio/`.
+
+---
+
+### Phase 10 — Final Testing, Bug Fixes & Polish
+- **Status:** Completed (technical & build checks passed; final Chrome playthrough checklist provided)
+- **Files Created / Modified:**
+  - `src/config/audioConfig.js`, `src/scenes/BattleScene.js` — Wired `sfx_battele_win.mp3` (`SFX_LEVEL_WIN`) on level completion (Levels 1–4) until clicking `Next Level` or `Main Menu`; added full `combatSystem.clear()` + array cleanup on scene `shutdown`.
+  - `src/ui/BattleHud.js` — Raised HUD depth (`900`/`901`) so battlefield units never render over the top HUD bar.
+  - `src/ui/CastleView.js`, `src/scenes/BattleScene.js` — Visual polish (castle arrow slits, smooth fade-in wave transition banner).
+  - `README.md` — Added complete project documentation, setup/build commands, structure, configuration reference, audio status, and known limitations.
+- **Notes:** All 10 phases implemented per `GAME_SPEC.md` and `DEVELOPMENT_RULES.md`.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -173,6 +196,13 @@
   - **Node Level Config Verification:** **Passed** — verified Levels 1–5 wave counts (1–5) and castle HP (1000–1400).
   - `npm run build` (`vite build`): **Passed** — transformed 36 modules cleanly in 655ms with exit code 0.
   - **Chrome Browser Verification:** **Pending manual verification**.
+- **Phase 9:**
+  - `npm run build` (`vite build`): **Passed** — transformed 50 modules cleanly in 680ms with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (audio playback & pause behavior; requested `sfx_battele_win` added in Phase 10).
+- **Phase 10:**
+  - **Node Core Module Verification:** **Passed** — verified `combatConfig`, `troopConfig`, `enemyConfig`, `audioConfig` (12 assets), `levels` (5 levels), `Castle`, and `WaveDeploymentManager` with exit code 0.
+  - `npm run build` (`vite build`): **Passed** — transformed 51 modules (including all 12 `.mp3` assets) cleanly in 724ms with exit code 0.
+  - **Chrome Browser Verification:** **Pending final manual playthrough** (see final checklist).
 
 ## Known Issues
 

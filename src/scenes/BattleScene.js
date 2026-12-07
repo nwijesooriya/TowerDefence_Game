@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
+import { AUDIO_KEYS } from '../config/audioConfig.js';
 import { BATTLEFIELD_CONFIG } from '../config/battlefieldConfig.js';
 import { ENEMY_GATE_ATTACK_CONFIG } from '../config/enemyConfig.js';
 import { GAME_WIDTH } from '../config/gameConfig.js';
 import { WAVE_TIMING_CONFIG } from '../config/waveConfig.js';
 import { MAX_LEVELS, getLevelConfig } from '../data/levels.js';
 import { Castle } from '../entities/Castle.js';
+import { audioManager } from '../systems/AudioManager.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
 import { spawnEnemyWave } from '../systems/EnemySpawner.js';
 import { gameState } from '../systems/GameState.js';
@@ -77,6 +79,17 @@ export class BattleScene extends Phaser.Scene {
       this.handleDeploySelection(troopClass)
     );
     this.deploymentBar.sync(this.waveManager);
+
+    audioManager.playMusic(AUDIO_KEYS.MUSIC_BATTLE);
+    this.events.once('shutdown', () => {
+      if (this.combatSystem) {
+        this.combatSystem.clear();
+      }
+      this.allies = [];
+      this.enemies = [];
+      audioManager.stopAllSfx();
+      audioManager.stopMusic();
+    });
   }
 
   handleDeploySelection(troopClass) {
@@ -111,6 +124,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   handleCastleDamaged(castle) {
+    audioManager.playSfx(AUDIO_KEYS.SFX_CASTLE_DAMAGE);
     this.hud.updateCastleHealth(castle);
     if (castle.isDestroyed() && !this.isBattleOver) {
       this.triggerDefeat();
@@ -147,6 +161,13 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     banner.add([bg, text]);
+    banner.setAlpha(0);
+    this.tweens.add({
+      targets: banner,
+      alpha: 1,
+      duration: 220,
+      ease: 'Sine.easeOut',
+    });
     this.transitionBanner = banner;
   }
 
@@ -171,15 +192,23 @@ export class BattleScene extends Phaser.Scene {
     this.isBattleOver = true;
 
     if (this.levelConfig.level < MAX_LEVELS) {
+      audioManager.stopAllSfx();
+      audioManager.playSfx(AUDIO_KEYS.SFX_LEVEL_WIN);
       showLevelVictoryOverlay(this, {
         levelNumber: this.levelConfig.level,
         onNextLevel: () => {
+          audioManager.stopAllSfx();
           gameState.setCurrentLevel(this.levelConfig.level + 1);
           this.scene.restart();
         },
-        onMainMenu: () => this.scene.start('MainMenuScene'),
+        onMainMenu: () => {
+          audioManager.stopAllSfx();
+          this.scene.start('MainMenuScene');
+        },
       });
     } else {
+      audioManager.stopAllSfx();
+      audioManager.playMusic(AUDIO_KEYS.MUSIC_KING_CELEBRATION);
       showCampaignVictoryOverlay(this, {
         teamColorKey: gameState.getSelectedTeam(),
         onMainMenu: () => this.scene.start('MainMenuScene'),
@@ -195,6 +224,9 @@ export class BattleScene extends Phaser.Scene {
       this.transitionBanner = null;
     }
     this.combatSystem.clear();
+    audioManager.stopAllSfx();
+    audioManager.stopMusic();
+    audioManager.playSfx(AUDIO_KEYS.SFX_DEFEAT);
     showDefeatOverlay(this, {
       onRetry: () => this.scene.restart(),
       onMainMenu: () => this.scene.start('MainMenuScene'),

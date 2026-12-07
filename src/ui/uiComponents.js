@@ -1,4 +1,6 @@
+import { AUDIO_KEYS } from '../config/audioConfig.js';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/gameConfig.js';
+import { audioManager } from '../systems/AudioManager.js';
 
 export const UI_COLORS = {
   bgDark: 0x1a1714,
@@ -98,6 +100,7 @@ export function createButton(scene, x, y, width, height, label, onClick, options
 
   bg.on('pointerup', () => {
     container.setScale(1.02);
+    audioManager.playSfx(AUDIO_KEYS.SFX_BUTTON_CLICK);
     if (onClick) onClick();
   });
 
@@ -129,6 +132,11 @@ export function createSettingsButton(scene, x, y, callerSceneKey) {
 
   bg.on('pointerup', () => {
     if (scene.scene.isActive('SettingsScene')) return;
+    if (callerSceneKey === 'BattleScene') {
+      audioManager.stopAllSfx();
+    } else {
+      audioManager.playSfx(AUDIO_KEYS.SFX_BUTTON_CLICK);
+    }
     scene.scene.pause(callerSceneKey);
     scene.scene.launch('SettingsScene', { callerSceneKey });
   });

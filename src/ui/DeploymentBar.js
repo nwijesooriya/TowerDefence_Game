@@ -1,6 +1,8 @@
+import { AUDIO_KEYS } from '../config/audioConfig.js';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/gameConfig.js';
 import { TROOP_CLASSES, TROOP_STATS } from '../config/troopConfig.js';
 import { DEPLOYMENT_PHASES } from '../config/waveConfig.js';
+import { audioManager } from '../systems/AudioManager.js';
 import { UI_COLORS } from './uiComponents.js';
 
 export class DeploymentBar {
@@ -123,6 +125,7 @@ export class DeploymentBar {
 
     bg.on('pointerup', () => {
       if (!btnState.enabled) return;
+      audioManager.playSfx(AUDIO_KEYS.SFX_BUTTON_CLICK);
       this.onSelectClass(troopClass);
     });
 

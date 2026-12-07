@@ -1,4 +1,6 @@
+import { AUDIO_KEYS } from '../config/audioConfig.js';
 import { PROJECTILE_CONFIG } from '../config/combatConfig.js';
+import { audioManager } from '../systems/AudioManager.js';
 
 export class ArrowProjectile {
   constructor(scene, { startX, startY, target = null, targetX, targetY, damage, attackerTeam, onHit = null }) {
@@ -40,12 +42,14 @@ export class ArrowProjectile {
 
     if (dist <= this.hitRadius) {
       if (this.onHit) {
+        audioManager.playSfx(AUDIO_KEYS.SFX_ARROW_IMPACT);
         this.onHit(this.damage);
       } else if (
         this.target &&
         this.target.isAlive() &&
         this.target.team !== this.attackerTeam
       ) {
+        audioManager.playSfx(AUDIO_KEYS.SFX_ARROW_IMPACT);
         this.target.takeDamage(this.damage);
       }
       this.destroy();

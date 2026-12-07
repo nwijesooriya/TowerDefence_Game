@@ -8,7 +8,8 @@ export class BattleHud {
     // Top HUD bar background
     scene.add
       .rectangle(GAME_WIDTH / 2, 42, GAME_WIDTH - 32, 68, UI_COLORS.panelBg, 0.92)
-      .setStrokeStyle(2, UI_COLORS.panelBorder);
+      .setStrokeStyle(2, UI_COLORS.panelBorder)
+      .setDepth(900);
 
     // Castle Health Bar (left)
     scene.add
@@ -18,7 +19,8 @@ export class BattleHud {
         fontStyle: 'bold',
         color: UI_COLORS.textLight,
       })
-      .setOrigin(0, 0.5);
+      .setOrigin(0, 0.5)
+      .setDepth(901);
 
     this.hpBarWidth = 240;
     this.hpBarHeight = 18;
@@ -28,11 +30,13 @@ export class BattleHud {
     scene.add
       .rectangle(barX, barY, this.hpBarWidth, this.hpBarHeight, 0x171411)
       .setOrigin(0, 0.5)
-      .setStrokeStyle(1.5, UI_COLORS.panelBorder);
+      .setStrokeStyle(1.5, UI_COLORS.panelBorder)
+      .setDepth(901);
 
     this.hpFill = scene.add
       .rectangle(barX + 2, barY, this.hpBarWidth - 4, this.hpBarHeight - 4, 0x4ca64c)
-      .setOrigin(0, 0.5);
+      .setOrigin(0, 0.5)
+      .setDepth(901);
 
     this.hpText = scene.add
       .text(barX + this.hpBarWidth + 14, barY, '1000 / 1000', {
@@ -41,7 +45,8 @@ export class BattleHud {
         fontStyle: 'bold',
         color: UI_COLORS.textLight,
       })
-      .setOrigin(0, 0.5);
+      .setOrigin(0, 0.5)
+      .setDepth(901);
 
     // Level & Wave Indicators (center)
     this.levelText = scene.add
@@ -51,7 +56,8 @@ export class BattleHud {
         fontStyle: 'bold',
         color: UI_COLORS.textGold,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setDepth(901);
 
     this.waveText = scene.add
       .text(GAME_WIDTH / 2 + 95, 42, 'Wave 1 / 1', {
@@ -60,10 +66,12 @@ export class BattleHud {
         fontStyle: 'bold',
         color: UI_COLORS.textLight,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setDepth(901);
 
     // Settings gear (top-right)
-    createSettingsButton(scene, GAME_WIDTH - 48, 42, callerSceneKey);
+    const settingsBtn = createSettingsButton(scene, GAME_WIDTH - 48, 42, callerSceneKey);
+    settingsBtn.setDepth(901);
   }
 
   updateCastleHealth(castle) {
