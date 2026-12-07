@@ -10,6 +10,7 @@ export const AUDIO_KEYS = {
   SFX_CASTLE_DAMAGE: 'sfx_castle_damage',
   SFX_SOLDIER_DEATH: 'sfx_soldier_death',
   SFX_DEFEAT: 'sfx_defeat',
+  SFX_LEVEL_WIN: 'sfx_level_win',
 };
 
 export const AUDIO_ASSET_MANIFEST = [
@@ -78,5 +79,11 @@ export const AUDIO_ASSET_MANIFEST = [
     filename: 'sfx_defeat.mp3',
     category: 'sfx',
     description: 'Single battle defeat sound',
+  },
+  {
+    key: AUDIO_KEYS.SFX_LEVEL_WIN,
+    filename: 'sfx_battele_win.mp3',
+    category: 'sfx',
+    description: 'Level completion victory sound',
   },
 ];

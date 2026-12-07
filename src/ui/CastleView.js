@@ -52,6 +52,13 @@ export function drawCastle(scene, config, teamKey) {
     g.strokeLineShape(new Phaser.Geom.Line(wallLeft + 4, sy, wallLeft + wallWidth - 4, sy));
   }
 
+  // Medieval arrow slits on keep and gatehouse
+  g.fillStyle(0x2b2722, 1);
+  g.fillRect(keepX + keepW * 0.35, keepY + 34, 6, 22);
+  g.fillRect(keepX + keepW * 0.65, keepY + 34, 6, 22);
+  g.fillRect(wallLeft + 14, wallTop + 42, 6, 24);
+  g.fillRect(wallLeft + wallWidth - 20, wallTop + 42, 6, 24);
+
   // Great Gate (archway opening onto the exterior battlefield)
   const gateWidth = 54;
   const gateHeight = 98;

@@ -82,6 +82,11 @@ export class BattleScene extends Phaser.Scene {
 
     audioManager.playMusic(AUDIO_KEYS.MUSIC_BATTLE);
     this.events.once('shutdown', () => {
+      if (this.combatSystem) {
+        this.combatSystem.clear();
+      }
+      this.allies = [];
+      this.enemies = [];
       audioManager.stopAllSfx();
       audioManager.stopMusic();
     });
@@ -156,6 +161,13 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     banner.add([bg, text]);
+    banner.setAlpha(0);
+    this.tweens.add({
+      targets: banner,
+      alpha: 1,
+      duration: 220,
+      ease: 'Sine.easeOut',
+    });
     this.transitionBanner = banner;
   }
 
@@ -180,13 +192,19 @@ export class BattleScene extends Phaser.Scene {
     this.isBattleOver = true;
 
     if (this.levelConfig.level < MAX_LEVELS) {
+      audioManager.stopAllSfx();
+      audioManager.playSfx(AUDIO_KEYS.SFX_LEVEL_WIN);
       showLevelVictoryOverlay(this, {
         levelNumber: this.levelConfig.level,
         onNextLevel: () => {
+          audioManager.stopAllSfx();
           gameState.setCurrentLevel(this.levelConfig.level + 1);
           this.scene.restart();
         },
-        onMainMenu: () => this.scene.start('MainMenuScene'),
+        onMainMenu: () => {
+          audioManager.stopAllSfx();
+          this.scene.start('MainMenuScene');
+        },
       });
     } else {
       audioManager.stopAllSfx();

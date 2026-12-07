@@ -138,6 +138,17 @@
 
 ---
 
+### Phase 10 — Final Testing, Bug Fixes & Polish
+- **Status:** Completed (technical & build checks passed; final Chrome playthrough checklist provided)
+- **Files Created / Modified:**
+  - `src/config/audioConfig.js`, `src/scenes/BattleScene.js` — Wired `sfx_battele_win.mp3` (`SFX_LEVEL_WIN`) on level completion (Levels 1–4) until clicking `Next Level` or `Main Menu`; added full `combatSystem.clear()` + array cleanup on scene `shutdown`.
+  - `src/ui/BattleHud.js` — Raised HUD depth (`900`/`901`) so battlefield units never render over the top HUD bar.
+  - `src/ui/CastleView.js`, `src/scenes/BattleScene.js` — Visual polish (castle arrow slits, smooth fade-in wave transition banner).
+  - `README.md` — Added complete project documentation, setup/build commands, structure, configuration reference, audio status, and known limitations.
+- **Notes:** All 10 phases implemented per `GAME_SPEC.md` and `DEVELOPMENT_RULES.md`.
+
+---
+
 ## Planned Development Phases
 
 1. **Phase 1 — Project Foundation:** Vite + Phaser `4.2.1` setup, `package.json`, `index.html`, `src/main.js`, `BootScene`, minimal test scene, responsive canvas.
@@ -186,8 +197,12 @@
   - `npm run build` (`vite build`): **Passed** — transformed 36 modules cleanly in 655ms with exit code 0.
   - **Chrome Browser Verification:** **Pending manual verification**.
 - **Phase 9:**
-  - `npm run build` (`vite build`): **Passed** — transformed 38 modules cleanly in 620ms with exit code 0 (and verified again after adding `music_king_celebration`, `sfx_defeat`, battle SFX stop on Settings open, and Restart/Main Menu buttons).
-  - **Chrome Browser Verification:** **Pending manual verification**.
+  - `npm run build` (`vite build`): **Passed** — transformed 50 modules cleanly in 680ms with exit code 0.
+  - **Chrome Browser Verification:** Verified by user (audio playback & pause behavior; requested `sfx_battele_win` added in Phase 10).
+- **Phase 10:**
+  - **Node Core Module Verification:** **Passed** — verified `combatConfig`, `troopConfig`, `enemyConfig`, `audioConfig` (12 assets), `levels` (5 levels), `Castle`, and `WaveDeploymentManager` with exit code 0.
+  - `npm run build` (`vite build`): **Passed** — transformed 51 modules (including all 12 `.mp3` assets) cleanly in 724ms with exit code 0.
+  - **Chrome Browser Verification:** **Pending final manual playthrough** (see final checklist).
 
 ## Known Issues
 
