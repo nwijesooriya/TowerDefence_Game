@@ -22,9 +22,18 @@ export class SettingsScene extends Phaser.Scene {
       .rectangle(centerX, centerY, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.65)
       .setInteractive();
 
+    // Panel shadow
+    this.add
+      .rectangle(centerX + 6, centerY + 6, 540, panelHeight, 0x0a0908, 0.5);
+
     this.add
       .rectangle(centerX, centerY, 540, panelHeight, UI_COLORS.panelBg, 0.98)
       .setStrokeStyle(3, UI_COLORS.panelBorder);
+
+    // Inner border highlight
+    this.add
+      .rectangle(centerX, centerY, 530, panelHeight - 10, 0x000000, 0)
+      .setStrokeStyle(1, 0xffffff, 0.1);
 
     this.add
       .text(centerX, centerY - panelHeight / 2 + 48, 'Settings', {
@@ -32,8 +41,20 @@ export class SettingsScene extends Phaser.Scene {
         fontSize: '34px',
         fontStyle: 'bold',
         color: UI_COLORS.textLight,
+        shadow: {
+          offsetX: 2,
+          offsetY: 2,
+          color: '#000000',
+          blur: 3,
+          stroke: false,
+          fill: true
+        }
       })
       .setOrigin(0.5);
+
+    // Decorative line under title
+    this.add
+      .rectangle(centerX, centerY - panelHeight / 2 + 72, 200, 2, UI_COLORS.buttonBorder, 0.6);
 
     const sliderOffset = isInBattle ? -70 : -45;
 

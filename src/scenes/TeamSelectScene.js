@@ -98,57 +98,149 @@ export class TeamSelectScene extends Phaser.Scene {
   createTeamCard(x, y, teamKey, title, baseColor, highlightColor) {
     const container = this.add.container(x, y);
 
+    // Card shadow for depth
+    const cardShadow = this.add
+      .rectangle(4, 4, 270, 250, 0x0a0908, 0.5);
+
     const cardBg = this.add
-      .rectangle(0, 0, 270, 230, UI_COLORS.panelBg, 0.95)
+      .rectangle(0, 0, 270, 250, UI_COLORS.panelBg, 0.95)
       .setStrokeStyle(3, UI_COLORS.panelBorder)
       .setInteractive({ useHandCursor: true });
 
-    // Simple medieval shield emblem
-    const shield = this.add.graphics();
-    shield.fillStyle(baseColor, 1);
-    shield.fillRoundedRect(-44, -76, 88, 72, 10);
-    shield.fillTriangle(-44, -14, 44, -14, 0, 32);
-    shield.lineStyle(3, 0xe5c16c, 1);
-    shield.strokeRoundedRect(-44, -76, 88, 72, 10);
+    // Inner border highlight
+    const innerBorder = this.add
+      .rectangle(0, 0, 260, 240, 0x000000, 0)
+      .setStrokeStyle(1, 0xffffff, 0.1);
+
+    // Draw detailed castle instead of shield
+    const castleGraphics = this.add.graphics();
+    this.drawTeamCastle(castleGraphics, baseColor, highlightColor);
 
     const titleText = this.add
-      .text(0, 58, title, {
+      .text(0, 78, title, {
         fontFamily: 'Georgia, serif',
         fontSize: '26px',
         fontStyle: 'bold',
         color: UI_COLORS.textLight,
+        shadow: {
+          offsetX: 1,
+          offsetY: 1,
+          color: '#000000',
+          blur: 2,
+          stroke: false,
+          fill: true
+        }
       })
       .setOrigin(0.5);
 
     const selectedBadge = this.add
-      .text(0, 92, 'SELECTED', {
+      .text(0, 108, 'SELECTED', {
         fontFamily: 'sans-serif',
         fontSize: '15px',
         fontStyle: 'bold',
         color: UI_COLORS.textGold,
+        shadow: {
+          offsetX: 1,
+          offsetY: 1,
+          color: '#000000',
+          blur: 2,
+          stroke: false,
+          fill: true
+        }
       })
       .setOrigin(0.5);
 
-    container.add([cardBg, shield, titleText, selectedBadge]);
+    container.add([cardShadow, cardBg, innerBorder, castleGraphics, titleText, selectedBadge]);
 
     cardBg.on('pointerover', () => {
       if (gameState.getSelectedTeam() !== teamKey) {
         cardBg.setStrokeStyle(3, highlightColor);
+        innerBorder.setStrokeStyle(1, highlightColor, 0.3);
       }
-      container.setScale(1.03);
+      cardShadow.setPosition(5, 5);
+      container.setScale(1.04);
     });
 
     cardBg.on('pointerout', () => {
+      cardShadow.setPosition(4, 4);
       container.setScale(1);
       this.refreshSelectionVisuals();
     });
 
+    cardBg.on('pointerdown', () => {
+      cardShadow.setPosition(1, 1);
+      container.setScale(0.98);
+    });
+
     cardBg.on('pointerup', () => {
+      cardShadow.setPosition(5, 5);
+      container.setScale(1.04);
       gameState.setSelectedTeam(teamKey);
       this.refreshSelectionVisuals();
     });
 
-    return { container, cardBg, selectedBadge, highlightColor };
+    return { container, cardBg, selectedBadge, highlightColor, cardShadow, innerBorder };
+  }
+
+  drawTeamCastle(g, teamColor, trimColor) {
+    // Main castle keep
+    g.fillStyle(0x6d685f, 1);
+    g.fillRect(-35, -85, 70, 100);
+    g.lineStyle(2, 0x45413b, 1);
+    g.strokeRect(-35, -85, 70, 100);
+
+    // Keep roof
+    g.fillStyle(0x4a3b31, 1);
+    g.fillTriangle(-40, -85, 0, -115, 40, -85);
+
+    // Side towers
+    g.fillStyle(0x6d685f, 1);
+    g.fillRect(-55, -75, 25, 90);
+    g.fillRect(30, -75, 25, 90);
+    g.lineStyle(2, 0x45413b, 1);
+    g.strokeRect(-55, -75, 25, 90);
+    g.strokeRect(30, -75, 25, 90);
+
+    // Tower roofs
+    g.fillStyle(0x4a3b31, 1);
+    g.fillTriangle(-60, -75, -42, -95, -25, -75);
+    g.fillTriangle(25, -75, 42, -95, 60, -75);
+
+    // Battlements on main keep
+    for (let bx = -30; bx <= 25; bx += 18) {
+      g.fillStyle(0x6d685f, 1);
+      g.fillRect(bx, -92, 10, 12);
+      g.lineStyle(1, 0x45413b, 1);
+      g.strokeRect(bx, -92, 10, 12);
+    }
+
+    // Battlements on towers
+    for (let bx = -50; bx <= -40; bx += 15) {
+      g.fillRect(bx, -82, 8, 10);
+    }
+    for (let bx = 35; bx <= 45; bx += 15) {
+      g.fillRect(bx, -82, 8, 10);
+    }
+
+    // Castle gate
+    g.fillStyle(0x5a3a22, 1);
+    g.fillRoundedRect(-12, -20, 24, 35, { tl: 12, tr: 12, bl: 0, br: 0 });
+    g.lineStyle(2, 0x2f2319, 1);
+    g.strokeRoundedRect(-12, -20, 24, 35, { tl: 12, tr: 12, bl: 0, br: 0 });
+
+    // Team-coloured banners
+    g.fillStyle(teamColor, 1);
+    g.fillRect(-5, -105, 4, 25);
+    g.fillTriangle(-1, -105, 20, -100, -1, -85);
+    g.lineStyle(1, trimColor, 1);
+    g.strokeTriangle(-1, -105, 20, -100, -1, -85);
+
+    // Windows
+    g.fillStyle(0x2b2722, 1);
+    g.fillRect(-15, -70, 6, 10);
+    g.fillRect(9, -70, 6, 10);
+    g.fillRect(-10, -50, 5, 8);
+    g.fillRect(5, -50, 5, 8);
   }
 
   refreshSelectionVisuals() {
@@ -160,6 +252,7 @@ export class TeamSelectScene extends Phaser.Scene {
       card.selectedBadge.setVisible(isSelected);
       card.cardBg.setStrokeStyle(isSelected ? 4 : 2, isSelected ? UI_COLORS.buttonBorder : 0x6b5f50);
       card.cardBg.setFillStyle(isSelected ? 0x383028 : UI_COLORS.panelBg, 0.96);
+      card.innerBorder.setStrokeStyle(isSelected ? 2 : 1, isSelected ? UI_COLORS.buttonBorder : 0xffffff, isSelected ? 0.2 : 0.1);
     }
 
     const formatTeam = (t) => (t === 'red' ? 'Red' : 'Blue');

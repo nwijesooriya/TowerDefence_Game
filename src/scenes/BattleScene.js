@@ -15,7 +15,7 @@ import { WaveDeploymentManager } from '../systems/WaveDeploymentManager.js';
 import { drawBattlefieldBackground } from '../ui/BattlefieldBackground.js';
 import { drawBattlefieldGround } from '../ui/BattlefieldGround.js';
 import { BattleHud } from '../ui/BattleHud.js';
-import { drawCastle } from '../ui/CastleView.js';
+import { drawCastle, openCastleDoor, closeCastleDoor } from '../ui/CastleView.js';
 import { DeploymentBar } from '../ui/DeploymentBar.js';
 import {
   showCampaignVictoryOverlay,
@@ -96,6 +96,9 @@ export class BattleScene extends Phaser.Scene {
     if (this.isBattleOver || this.isWaveTransitioning) return;
     if (!this.waveManager.canSelectClass(troopClass)) return;
 
+    // Open castle door when deploying troops
+    openCastleDoor(this);
+
     const allyColor = gameState.getSelectedTeam();
     const squad = spawnSquad(this, {
       troopClass,
@@ -108,6 +111,11 @@ export class BattleScene extends Phaser.Scene {
     this.allies.push(...squad);
     this.waveManager.recordDeployment(troopClass, squad);
     this.deploymentBar.sync(this.waveManager);
+
+    // Close door after troops exit (after 2 seconds)
+    this.time.delayedCall(2000, () => {
+      closeCastleDoor(this);
+    });
   }
 
   spawnCurrentEnemyWave() {
